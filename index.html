@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GRIPTERA-001 | Hand-Arm Vibration Dosimeter Dashboard</title>
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-card: #111827;
+      --bg-elevated: #1f2937;
+      --border: #2d3748;
+      --text-primary: #f9fafb;
+      --text-secondary: #9ca3af;
+      --accent-yellow: #facc15;
+      --accent-yellow-dim: rgba(250, 204, 21, 0.14);
+      --status-safe: #10b981;
+      --status-safe-dim: rgba(16, 185, 129, 0.15);
+      --status-warn: #f59e0b;
+      --status-warn-dim: rgba(245, 158, 11, 0.15);
+      --status-danger: #ef4444;
+      --status-danger-dim: rgba(239, 68, 68, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px 14px 32px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: linear-gradient(145deg, #161f33, #0e1422);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-yellow);
+      box-shadow: 0 0 10px var(--accent-yellow);
+    }
+
+    .brand-title h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .zone-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border: 1px solid var(--status-safe);
+      background: var(--status-safe-dim);
+      color: var(--status-safe);
+    }
+
+    /* Hero Card */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .hero-number {
+      font-size: 2.6rem;
+      font-weight: 800;
+      line-height: 1.05;
+      margin-top: 4px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-number span {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .nab-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 12px;
+      text-align: right;
+    }
+
+    .nab-box small {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+    }
+
+    .nab-box strong {
+      font-size: 0.95rem;
+      color: var(--accent-yellow);
+    }
+
+    /* Progress Bar */
+    .progress-wrapper {
+      margin-top: 16px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background-color: var(--bg-main);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 28%;
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    /* Advice Banner */
+    .advice-banner {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      background: var(--bg-elevated);
+      border-left: 4px solid var(--status-safe);
+      color: var(--text-primary);
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab.active {
+      background-color: var(--accent-yellow);
+      color: #090d16;
+      box-shadow: 0 2px 8px rgba(250, 204, 21, 0.3);
+    }
+
+    /* Bar Chart */
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .chart-header h2 {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .chart-unit {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .chart-area {
+      position: relative;
+      height: 165px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nab-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 83.3%;
+      border-top: 1px dashed rgba(239, 68, 68, 0.65);
+      pointer-events: none;
+    }
+
+    .nab-line span {
+      position: absolute;
+      right: 0;
+      top: -15px;
+      font-size: 0.64rem;
+      color: var(--status-danger);
+      font-weight: 700;
+    }
+
+    .bar-group {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .bar-num {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .bar-stick {
+      width: 100%;
+      max-width: 32px;
+      border-radius: 7px 7px 0 0;
+      transition: height 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bar-label {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-top: 7px;
+      font-weight: 500;
+    }
+
+    /* Summary Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-tile {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .stat-tile small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .stat-tile strong {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    /* Log Table */
+    .log-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-elevated);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+    }
+
+    .log-item span.time {
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      display: block;
+    }
+
+    .log-val {
+      font-weight: 700;
+    }
+
+    /* Action Button */
+    .btn-export {
+      width: 100%;
+      background: var(--accent-yellow);
+      color: #090d16;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(250, 204, 21, 0.25);
+      transition: transform 0.15s;
+    }
+
+    .btn-export:active {
+      transform: scale(0.98);
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="topbar">
+      <div>
+        <div class="brand-title">
+          <div class="brand-dot"></div>
+          <h1>GRIPTERA-001</h1>
+        </div>
+        <div class="brand-sub" id="syncTime">Sinkronisasi Luring • IP 192.168.4.1</div>
+      </div>
+      <div class="zone-pill" id="zoneBadge">ZONA AMAN</div>
+    </header>
+
+    <!-- Hero Exposure Card -->
+    <section class="card">
+      <div class="hero-top">
+        <div>
+          <div class="metric-label">Paparan Kumulatif Harian A(8)</div>
+          <div class="hero-number" id="heroA8">1.42 <span>m/s²</span></div>
+        </div>
+        <div class="nab-box">
+          <small>NAB Permenaker</small>
+          <strong>5.00 m/s²</strong>
+        </div>
+      </div>
+
+      <div class="progress-wrapper">
+        <div class="progress-track">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="doseLabel">Dosis Terpakai: 8%</span>
+          <span>Batas Aksi (EAV): 2.50 m/s²</span>
+        </div>
+      </div>
+
+      <div class="advice-banner" id="adviceBox">
+        Paparan getaran berada di bawah Nilai Ambang Batas aksi. Pekerjaan dapat dilanjutkan dengan pemantauan berkala.
+      </div>
+    </section>
+
+    <!-- Period Tabs -->
+    <nav class="tabs">
+      <button class="tab active" onclick="renderPeriod('harian', this)">Harian</button>
+      <button class="tab" onclick="renderPeriod('mingguan', this)">Mingguan</button>
+      <button class="tab" onclick="renderPeriod('bulanan', this)">Bulanan</button>
+    </nav>
+
+    <!-- Chart Card -->
+    <section class="card">
+      <div class="chart-header">
+        <h2 id="chartTitle">Profil Paparan Per Jam (Shift Hari Ini)</h2>
+        <span class="chart-unit">m/s²</span>
+      </div>
+      <div class="chart-area" id="chartBars">
+        <div class="nab-line"><span>NAB 5.0</span></div>
+      </div>
+    </section>
+
+    <!-- Quick Stats -->
+    <section class="stats-grid">
+      <div class="stat-tile">
+        <small>Rata-Rata Periode</small>
+        <strong id="statAvg">1.42 m/s²</strong>
+      </div>
+      <div class="stat-tile">
+        <small>Estimasi Sisa Aman</small>
+        <strong id="statRem" style="color: var(--status-safe);">> 4 Jam</strong>
+      </div>
+    </section>
+
+    <!-- Recent Log -->
+    <section class="card">
+      <div class="log-title">Riwayat Rekaman Memori Internal</div>
+      <div class="log-list" id="logList"></div>
+    </section>
+
+    <!-- Export Button -->
+    <button class="btn-export" onclick="exportCSV()">
+      <span>Unduh Laporan K3 (.CSV)</span>
+    </button>
+
+    <footer class="footer">
+      GRIPTERA Wearable HAVS Dosimeter • Standar ISO 5349 &amp; Permenaker No. 5/2018
+    </footer>
+  </div>
+
+  <script>
+    const query = new URLSearchParams(window.location.search);
+    const liveDaily = parseFloat(query.get('d')) || 1.42;
+    const liveWeekly = parseFloat(query.get('w')) || 3.84;
+    const liveMonthly = parseFloat(query.get('m')) || 3.68;
+
+    const nowStr = new Date().toLocaleDateString('id-ID', {
+      day: '2-digit', month: 'short', year: 'numeric'
+    });
+    document.getElementById('syncTime').innerText = `Update: ${nowStr} • ESP32-S3 Flash`;
+
+    const periods = {
+      harian: {
+        title: "Profil Paparan Per Jam (Shift Hari Ini)",
+        labels: ["08.00", "09.00", "10.00", "11.00", "13.00", "14.00", "15.00"],
+        values: [0.65, 0.92, 1.15, 1.28, 1.35, 1.40, liveDaily],
+        avg: `${liveDaily.toFixed(2)} m/s²`,
+        logs: [
+          { label: "Sesi Kerja Aktif (Terbaru)", time: "Hari Ini • Shift Siang", val: liveDaily },
+          { label: "Sesi Kerja Pagi", time: "Hari Ini • 08.00 - 11.30", val: Math.max(0.5, liveDaily * 0.82) }
+        ]
+      },
+      mingguan: {
+        title: "Rekap Harian 7 Hari Terakhir",
+        labels: ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Hari Ini"],
+        values: [3.10, 4.45, 2.20, 5.15, 3.80, 4.10, liveDaily],
+        avg: `${liveWeekly.toFixed(2)} m/s²`,
+        logs: [
+          { label: "Kamis (Puncak Beban Kerja)", time: "Melebihi NAB 5.0 m/s²", val: 5.15 },
+          { label: "Selasa (Intensitas Menengah)", time: "Zona Waspada", val: 4.45 },
+          { label: "Hari Ini (Terkini)", time: "Tersinkronisasi via QR", val: liveDaily }
+        ]
+      },
+      bulanan: {
+        title: "Tren Rata-Rata 4 Minggu Terakhir",
+        labels: ["Minggu 1", "Minggu 2", "Minggu 3", "Minggu 4"],
+        values: [3.35, 4.12, 3.58, liveMonthly],
+        avg: `${liveMonthly.toFixed(2)} m/s²`,
+        logs: [
+          { label: "Minggu ke-2", time: "2 Hari Melebihi NAB", val: 4.12 },
+          { label: "Minggu ke-4 (Berjalan)", time: "Akumulasi Bulanan", val: liveMonthly }
+        ]
+      }
+    };
+
+    function getZoneColor(val) {
+      if (val >= 5.0) return "#ef4444";
+      if (val >= 2.5) return "#f59e0b";
+      return "#10b981";
+    }
+
+    function initHero(val) {
+      const dosePct = Math.min(100, Math.round((Math.pow(val, 2) / 25.0) * 100));
+      const color = getZoneColor(val);
+
+      const heroEl = document.getElementById('heroA8');
+      heroEl.innerHTML = `${val.toFixed(2)} <span>m/s²</span>`;
+      heroEl.style.color = color;
+
+      const barEl = document.getElementById('progressBar');
+      barEl.style.width = `${Math.max(4, dosePct)}%`;
+      barEl.style.backgroundColor = color;
+
+      document.getElementById('doseLabel').innerText = `Dosis Harian: ${dosePct}%`;
+
+      const badge = document.getElementById('zoneBadge');
+      const advice = document.getElementById('adviceBox');
+      const remEl = document.getElementById('statRem');
+
+      if (val >= 5.0) {
+        badge.innerText = "ZONA BAHAYA";
+        badge.style.color = "#ef4444";
+        badge.style.borderColor = "#ef4444";
+        badge.style.background = "rgba(239, 68, 68, 0.15)";
+        advice.style.borderLeftColor = "#ef4444";
+        advice.innerText = "PERINGATAN: Paparan telah mencapai atau melampaui NAB 5,0 m/s². Hentikan pengoperasian alat bergetar dan lakukan rotasi operator.";
+        remEl.innerText = "0 Menit (STOP)";
+        remEl.style.color = "#ef4444";
+      } else if (val >= 2.5) {
+        badge.innerText = "ZONA WASPADA";
+        badge.style.color = "#f59e0b";
+        badge.style.borderColor = "#f59e0b";
+        badge.style.background = "rgba(245, 158, 11, 0.15)";
+        advice.style.borderLeftColor = "#f59e0b";
+        advice.innerText = "PERHATIAN: Paparan melampaui Nilai Ambang Batas Aksi (2,5 m/s²). Jadwalkan jeda istirahat tangan setiap 30 menit.";
+        const remMins = Math.max(10, Math.round(((25.0 - Math.pow(val, 2)) / Math.pow(val, 2)) * 240));
+        remEl.innerText = `± ${remMins} Menit`;
+        remEl.style.color = "#f59e0b";
+      } else {
+        badge.innerText = "ZONA AMAN";
+        badge.style.color = "#10b981";
+        badge.style.borderColor = "#10b981";
+        badge.style.background = "rgba(16, 185, 129, 0.15)";
+        advice.style.borderLeftColor = "#10b981";
+        advice.innerText = "AMAN: Paparan kumulatif masih di bawah batas aksi 2,5 m/s². Tetap gunakan sarung tangan peredam getar standar.";
+        remEl.innerText = "> 4 Jam";
+        remEl.style.color = "#10b981";
+      }
+    }
+
+    function renderPeriod(key, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      const item = periods[key];
+      document.getElementById('chartTitle').innerText = item.title;
+      document.getElementById('statAvg').innerText = item.avg;
+
+      const chartEl = document.getElementById('chartBars');
+      chartEl.innerHTML = '<div class="nab-line"><span>NAB 5.0</span></div>';
+
+      item.values.forEach((v, idx) => {
+        const pctHeight = Math.min(100, Math.round((v / 6.0) * 100));
+        const col = document.createElement('div');
+        col.className = 'bar-group';
+        col.innerHTML = `
+          <div class="bar-num">${v.toFixed(1)}</div>
+          <div class="bar-stick" style="height: ${pctHeight}%; background: ${getZoneColor(v)};"></div>
+          <div class="bar-label">${item.labels[idx]}</div>
+        `;
+        chartEl.appendChild(col);
+      });
+
+      const logEl = document.getElementById('logList');
+      logEl.innerHTML = '';
+      item.logs.forEach(entry => {
+        const row = document.createElement('div');
+        row.className = 'log-item';
+        row.innerHTML = `
+          <div>
+            <strong>${entry.label}</strong>
+            <span class="time">${entry.time}</span>
+          </div>
+          <div class="log-val" style="color: ${getZoneColor(entry.val)};">${entry.val.toFixed(2)} m/s²</div>
+        `;
+        logEl.appendChild(row);
+      });
+    }
+
+    function exportCSV() {
+      const rows = [
+        ["Perangkat", "Periode", "Nilai_A8_ms2", "Batas_NAB_ms2", "Status"],
+        ["GRIPTERA-001", "Harian", liveDaily.toFixed(2), "5.00", liveDaily >= 5 ? "BAHAYA" : (liveDaily >= 2.5 ? "WASPADA" : "AMAN")],
+        ["GRIPTERA-001", "Mingguan", liveWeekly.toFixed(2), "5.00", liveWeekly >= 5 ? "BAHAYA" : (liveWeekly >= 2.5 ? "WASPADA" : "AMAN")],
+        ["GRIPTERA-001", "Bulanan", liveMonthly.toFixed(2), "5.00", liveMonthly >= 5 ? "BAHAYA" : (liveMonthly >= 2.5 ? "WASPADA" : "AMAN")]
+      ];
+      const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", "Laporan_Paparan_Getaran_GRIPTERA001.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    initHero(liveDaily);
+    renderPeriod('harian');
+  </script>
+</body>
+</html>
