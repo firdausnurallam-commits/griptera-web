@@ -17,361 +17,54 @@
       --status-warn: #f59e0b;
       --status-danger: #ef4444;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg-main);
-      color: var(--text-primary);
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 16px 14px 32px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .topbar {
-      background: linear-gradient(145deg, #161f33, #0e1422);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent-yellow);
-      box-shadow: 0 0 10px var(--accent-yellow);
-    }
-
-    .brand-title h1 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-    }
-
-    .brand-sub {
-      font-size: 0.74rem;
-      color: var(--text-secondary);
-      margin-top: 4px;
-    }
-
-    .zone-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      border: 1px solid var(--status-safe);
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--status-safe);
-    }
-
-    .card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-    }
-
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-
-    .metric-label {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    .hero-number {
-      font-size: 2.6rem;
-      font-weight: 800;
-      line-height: 1.05;
-      margin-top: 4px;
-    }
-
-    .hero-number span {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .nab-box {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 12px;
-      text-align: right;
-    }
-
-    .nab-box small {
-      display: block;
-      font-size: 0.68rem;
-      color: var(--text-secondary);
-    }
-
-    .nab-box strong {
-      font-size: 0.95rem;
-      color: var(--accent-yellow);
-    }
-
-    .live-strip {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 14px;
-      background: var(--bg-elevated);
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 0.78rem;
-    }
-
-    .live-strip span {
-      color: var(--text-secondary);
-      display: block;
-      font-size: 0.68rem;
-    }
-
-    .progress-wrapper {
-      margin-top: 14px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 12px;
-      background-color: var(--bg-main);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      transition: width 0.4s ease;
-    }
-
-    .progress-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-      margin-top: 8px;
-    }
-
-    .advice-banner {
-      margin-top: 14px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 0.78rem;
-      line-height: 1.45;
-      background: var(--bg-elevated);
-      border-left: 4px solid var(--status-safe);
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background-color: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 4px;
-      gap: 4px;
-    }
-
-    .tab {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      padding: 10px 8px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tab.active {
-      background-color: var(--accent-yellow);
-      color: #090d16;
-    }
-
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .chart-header h2 {
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .chart-unit {
-      font-size: 0.72rem;
-      color: var(--text-secondary);
-      background: var(--bg-elevated);
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
-    .chart-area {
-      position: relative;
-      height: 165px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 22px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nab-line {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 83.3%;
-      border-top: 1px dashed rgba(239, 68, 68, 0.65);
-    }
-
-    .nab-line span {
-      position: absolute;
-      right: 0;
-      top: -15px;
-      font-size: 0.64rem;
-      color: var(--status-danger);
-      font-weight: 700;
-    }
-
-    .bar-group {
-      flex: 1;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      align-items: center;
-    }
-
-    .bar-num {
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 5px;
-    }
-
-    .bar-stick {
-      width: 100%;
-      max-width: 32px;
-      border-radius: 7px 7px 0 0;
-    }
-
-    .bar-label {
-      font-size: 0.7rem;
-      color: var(--text-secondary);
-      margin-top: 7px;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .stat-tile {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .stat-tile small {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--text-secondary);
-    }
-
-    .stat-tile strong {
-      display: block;
-      font-size: 1.15rem;
-      font-weight: 800;
-      margin-top: 4px;
-    }
-
-    .log-title {
-      font-size: 0.88rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .log-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .log-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg-elevated);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-    }
-
-    .log-item span.time {
-      color: var(--text-secondary);
-      font-size: 0.72rem;
-      display: block;
-    }
-
-    .log-val {
-      font-weight: 700;
-    }
-
-    .btn-export {
-      width: 100%;
-      background: var(--accent-yellow);
-      color: #090d16;
-      border: none;
-      border-radius: 14px;
-      padding: 14px;
-      font-size: 0.92rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .footer {
-      text-align: center;
-      font-size: 0.72rem;
-      color: var(--text-secondary);
-      line-height: 1.5;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-primary); display: flex; justify-content: center; min-height: 100vh; padding: 16px 14px 32px; }
+    .container { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { background: linear-gradient(145deg, #161f33, #0e1422); border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .brand-title { display: flex; align-items: center; gap: 8px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-yellow); box-shadow: 0 0 10px var(--accent-yellow); }
+    .brand-title h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.6px; }
+    .brand-sub { font-size: 0.74rem; color: var(--text-secondary); margin-top: 4px; }
+    .zone-pill { padding: 6px 12px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.5px; border: 1px solid var(--status-safe); background: rgba(16, 185, 129, 0.15); color: var(--status-safe); }
+    .card { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .metric-label { font-size: 0.78rem; color: var(--text-secondary); }
+    .hero-number { font-size: 2.6rem; font-weight: 800; line-height: 1.05; margin-top: 4px; }
+    .hero-number span { font-size: 0.95rem; font-weight: 600; color: var(--text-secondary); }
+    .nab-box { background: var(--bg-elevated); border: 1px solid var(--border); padding: 8px 12px; border-radius: 12px; text-align: right; }
+    .nab-box small { display: block; font-size: 0.68rem; color: var(--text-secondary); }
+    .nab-box strong { font-size: 0.95rem; color: var(--accent-yellow); }
+    .live-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; background: var(--bg-elevated); padding: 10px 12px; border-radius: 12px; font-size: 0.78rem; }
+    .live-strip span { color: var(--text-secondary); display: block; font-size: 0.68rem; }
+    .progress-wrapper { margin-top: 14px; }
+    .progress-track { width: 100%; height: 12px; background-color: var(--bg-main); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { height: 100%; width: 0%; border-radius: 999px; transition: width 0.4s ease; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--text-secondary); margin-top: 8px; }
+    .advice-banner { margin-top: 14px; padding: 10px 12px; border-radius: 12px; font-size: 0.78rem; line-height: 1.45; background: var(--bg-elevated); border-left: 4px solid var(--status-safe); }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 4px; gap: 4px; }
+    .tab { background: transparent; border: none; color: var(--text-secondary); padding: 10px 8px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .tab.active { background-color: var(--accent-yellow); color: #090d16; }
+    .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .chart-header h2 { font-size: 0.9rem; font-weight: 700; }
+    .chart-unit { font-size: 0.72rem; color: var(--text-secondary); background: var(--bg-elevated); padding: 3px 8px; border-radius: 6px; }
+    .chart-area { position: relative; height: 165px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding-top: 22px; border-bottom: 1px solid var(--border); }
+    .nab-line { position: absolute; left: 0; right: 0; bottom: 83.3%; border-top: 1px dashed rgba(239, 68, 68, 0.65); }
+    .nab-line span { position: absolute; right: 0; top: -15px; font-size: 0.64rem; color: var(--status-danger); font-weight: 700; }
+    .bar-group { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+    .bar-num { font-size: 0.68rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+    .bar-stick { width: 100%; max-width: 32px; border-radius: 7px 7px 0 0; }
+    .bar-label { font-size: 0.7rem; color: var(--text-secondary); margin-top: 7px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-tile { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .stat-tile small { display: block; font-size: 0.72rem; color: var(--text-secondary); }
+    .stat-tile strong { display: block; font-size: 1.15rem; font-weight: 800; margin-top: 4px; }
+    .log-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 10px; }
+    .log-list { display: flex; flex-direction: column; gap: 8px; }
+    .log-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg-elevated); padding: 10px 12px; border-radius: 10px; font-size: 0.8rem; }
+    .log-item span.time { color: var(--text-secondary); font-size: 0.72rem; display: block; }
+    .log-val { font-weight: 700; }
+    .btn-export { width: 100%; background: var(--accent-yellow); color: #090d16; border: none; border-radius: 14px; padding: 14px; font-size: 0.92rem; font-weight: 800; cursor: pointer; }
+    .footer { text-align: center; font-size: 0.72rem; color: var(--text-secondary); line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -382,7 +75,7 @@
           <div class="brand-dot"></div>
           <h1>GRIPTERA-001</h1>
         </div>
-        <div class="brand-sub" id="syncTime">Sinkronisasi Sensor MPU6050</div>
+        <div class="brand-sub" id="syncTime">Hari ke-1 Pengoperasian • ESP32-S3</div>
       </div>
       <div class="zone-pill" id="zoneBadge">ZONA AMAN</div>
     </header>
@@ -443,7 +136,7 @@
 
     <section class="stats-grid">
       <div class="stat-tile">
-        <small>Rata-Rata Periode</small>
+        <small>Rata-Rata Aktif</small>
         <strong id="statAvg">0.00 m/s²</strong>
       </div>
       <div class="stat-tile">
@@ -453,7 +146,7 @@
     </section>
 
     <section class="card">
-      <div class="log-title">Riwayat Rekaman Sensor</div>
+      <div class="log-title">Riwayat Rekaman Memori Internal</div>
       <div class="log-list" id="logList"></div>
     </section>
 
@@ -472,52 +165,46 @@
     const liveAhv = query.has('v') ? parseFloat(query.get('v')) : 0.00;
     const liveDose = query.has('p') ? parseFloat(query.get('p')) : ((Math.pow(liveDaily, 2) / 25.0) * 100.0);
     const liveRem = query.has('r') ? parseInt(query.get('r')) : 480;
-    const liveWeekly = query.has('w') ? parseFloat(query.get('w')) : 3.81;
-    const liveMonthly = query.has('m') ? parseFloat(query.get('m')) : 3.66;
 
     const nowStr = new Date().toLocaleTimeString('id-ID', {
       hour: '2-digit', minute: '2-digit'
     });
-    document.getElementById('syncTime').innerText = `Sinkronisasi QR Pukul ${nowStr} WIB`;
+    document.getElementById('syncTime').innerText = `Hari ke-1 • Sinkron QR ${nowStr} WIB`;
 
-    // Kurva harian menyesuaikan progres aktual dari liveDaily
     const step1 = +(liveDaily * 0.25).toFixed(2);
-    const step2 = +(liveDaily * 0.45).toFixed(2);
-    const step3 = +(liveDaily * 0.62).toFixed(2);
-    const step4 = +(liveDaily * 0.78).toFixed(2);
-    const step5 = +(liveDaily * 0.90).toFixed(2);
-    const step6 = +liveDaily.toFixed(2);
+    const step2 = +(liveDaily * 0.50).toFixed(2);
+    const step3 = +(liveDaily * 0.75).toFixed(2);
+    const step4 = +liveDaily.toFixed(2);
 
     const periods = {
       harian: {
         title: "Akumulasi Paparan Shift Hari Ini",
-        labels: ["08.00", "09.00", "10.00", "11.00", "13.00", "Sekarang"],
-        values: [step1, step2, step3, step4, step5, step6],
+        labels: ["Awal", "25%", "50%", "75%", "Saat Ini"],
+        values: [0.00, step1, step2, step3, step4],
         avg: `${liveDaily.toFixed(2)} m/s²`,
         logs: [
-          { label: "Pembacaan Terakhir (QR Sync)", time: `Getaran Sesaat ahv: ${liveAhv.toFixed(2)} m/s²`, val: liveDaily },
-          { label: "Akumulasi Tengah Shift", time: "Tersimpan di Flash ESP32-S3", val: step4 }
+          { label: "Sesi Aktif Hari Ini (Terbaru)", time: `Getaran Sesaat ahv: ${liveAhv.toFixed(2)} m/s²`, val: liveDaily },
+          { label: "Status Memori Sebelumnya", time: "Perangkat Baru (Hari ke-1)", val: 0.00 }
         ]
       },
       mingguan: {
-        title: "Rekap Harian 7 Hari Terakhir",
-        labels: ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Hari Ini"],
-        values: [3.10, 4.45, 2.20, 5.15, 3.80, 4.10, liveDaily],
-        avg: `${liveWeekly.toFixed(2)} m/s²`,
+        title: "Rekap 7 Hari (Baru Hari ke-1 Aktif)",
+        labels: ["Hari 1", "Hari 2", "Hari 3", "Hari 4", "Hari 5", "Hari 6", "Hari 7"],
+        values: [liveDaily, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00],
+        avg: `${liveDaily.toFixed(2)} m/s²`,
         logs: [
-          { label: "Kamis (Puncak Beban Kerja)", time: "Melebihi NAB 5.0 m/s²", val: 5.15 },
-          { label: "Selasa (Intensitas Menengah)", time: "Zona Waspada", val: 4.45 },
-          { label: "Hari Ini (Aktual Alat)", time: "Tersinkronisasi via QR", val: liveDaily }
+          { label: "Hari ke-1 (Aktif Hari Ini)", time: "Tersinkronisasi via QR", val: liveDaily },
+          { label: "Hari ke-2 s.d. Hari ke-7", time: "Belum ada rekaman paparan", val: 0.00 }
         ]
       },
       bulanan: {
-        title: "Tren Rata-Rata 4 Minggu Terakhir",
+        title: "Rekap 4 Minggu (Baru Minggu ke-1 Aktif)",
         labels: ["Minggu 1", "Minggu 2", "Minggu 3", "Minggu 4"],
-        values: [3.35, 4.12, 3.58, liveMonthly],
-        avg: `${liveMonthly.toFixed(2)} m/s²`,
+        values: [liveDaily, 0.00, 0.00, 0.00],
+        avg: `${liveDaily.toFixed(2)} m/s²`,
         logs: [
-          { label: "Minggu ke-2", time: "2 Hari Melebihi NAB", val: 4.12 },
-          { label: "Minggu ke-4 (Berjalan)", time: "Akumulasi Bulanan", val: liveMonthly }
+          { label: "Minggu ke-1 (Berjalan)", time: "Data hari pertama penggunaan", val: liveDaily },
+          { label: "Minggu ke-2 s.d. Minggu ke-4", time: "Belum ada rekaman paparan", val: 0.00 }
         ]
       }
     };
@@ -525,11 +212,12 @@
     function getZoneColor(val) {
       if (val >= 5.0) return "#ef4444";
       if (val >= 2.5) return "#f59e0b";
-      return "#10b981";
+      if (val > 0.0) return "#10b981";
+      return "#334155";
     }
 
     function initHero() {
-      const color = getZoneColor(liveDaily);
+      const color = liveDaily > 0 ? getZoneColor(liveDaily) : "#10b981";
       const clampedBar = Math.min(100, Math.max(liveDaily > 0 ? 4 : 0, liveDose));
 
       const heroEl = document.getElementById('heroA8');
@@ -592,7 +280,7 @@
       chartEl.innerHTML = '<div class="nab-line"><span>NAB 5.0</span></div>';
 
       item.values.forEach((v, idx) => {
-        const pctHeight = Math.min(100, Math.round((v / 6.0) * 100));
+        const pctHeight = v > 0 ? Math.max(4, Math.min(100, Math.round((v / 6.0) * 100))) : 2;
         const col = document.createElement('div');
         col.className = 'bar-group';
         col.innerHTML = `
@@ -613,7 +301,7 @@
             <strong>${entry.label}</strong>
             <span class="time">${entry.time}</span>
           </div>
-          <div class="log-val" style="color: ${getZoneColor(entry.val)};">${entry.val.toFixed(2)} m/s²</div>
+          <div class="log-val" style="color: ${entry.val > 0 ? getZoneColor(entry.val) : '#9ca3af'};">${entry.val.toFixed(2)} m/s²</div>
         `;
         logEl.appendChild(row);
       });
@@ -622,9 +310,9 @@
     function exportCSV() {
       const rows = [
         ["Perangkat", "Periode", "Getaran_ahv_ms2", "Nilai_A8_ms2", "Dosis_Persen", "Sisa_Menit", "Status"],
-        ["GRIPTERA-001", "Harian", liveAhv.toFixed(2), liveDaily.toFixed(2), liveDose.toFixed(1), liveRem, liveDaily >= 5 ? "BAHAYA" : (liveDaily >= 2.5 ? "WASPADA" : "AMAN")],
-        ["GRIPTERA-001", "Mingguan", "-", liveWeekly.toFixed(2), "-", "-", liveWeekly >= 5 ? "BAHAYA" : (liveWeekly >= 2.5 ? "WASPADA" : "AMAN")],
-        ["GRIPTERA-001", "Bulanan", "-", liveMonthly.toFixed(2), "-", "-", liveMonthly >= 5 ? "BAHAYA" : (liveMonthly >= 2.5 ? "WASPADA" : "AMAN")]
+        ["GRIPTERA-001", "Harian_Hari_1", liveAhv.toFixed(2), liveDaily.toFixed(2), liveDose.toFixed(1), liveRem, liveDaily >= 5 ? "BAHAYA" : (liveDaily >= 2.5 ? "WASPADA" : "AMAN")],
+        ["GRIPTERA-001", "Mingguan_Hari_1", liveAhv.toFixed(2), liveDaily.toFixed(2), liveDose.toFixed(1), liveRem, "AKTIF_HARI_1"],
+        ["GRIPTERA-001", "Bulanan_Minggu_1", liveAhv.toFixed(2), liveDaily.toFixed(2), liveDose.toFixed(1), liveRem, "AKTIF_MINGGU_1"]
       ];
       const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
       const link = document.createElement("a");
