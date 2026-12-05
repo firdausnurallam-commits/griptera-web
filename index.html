@@ -105,7 +105,7 @@ header{
 }
 h2{font-size:13px;font-weight:600;line-height:1.3}
 .meta{font-size:11px;color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;overflow:hidden}
 
 /* Hero Top & Calendar Trigger */
 .hero-top{
@@ -181,9 +181,6 @@ h2{font-size:13px;font-weight:600;line-height:1.3}
 .anim-next{animation:calSlideNext .18s cubic-bezier(.23,1,.32,1)}
 .anim-prev{animation:calSlidePrev .18s cubic-bezier(.23,1,.32,1)}
 .anim-fade{animation:calFade .15s cubic-bezier(.23,1,.32,1)}
-@media (prefers-reduced-motion:reduce){
-  .cal-popover.open,.anim-next,.anim-prev,.anim-fade{animation:calFade .1s linear}
-}
 
 .cal-dow-row{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px}
 .cal-dow{
@@ -282,26 +279,60 @@ h2{font-size:13px;font-weight:600;line-height:1.3}
 }
 .anomaly.show{display:block}
 
-/* Tabs */
+/* Smooth Segmented Tabs with Sliding Pill Glider */
 .tabs{
+  --tab-idx:0;
+  position:relative;
   display:grid;grid-template-columns:repeat(3,1fr);
   background:var(--card);border:1px solid var(--line);
   border-radius:11px;padding:3px;gap:3px;
 }
-.tab{
-  background:none;border:0;border-radius:8px;color:var(--sub);
-  font:500 12px/1 'Poppins',sans-serif;padding:8px 4px;cursor:pointer;
-  transition:background .15s,color .15s;
+.tab-glider{
+  position:absolute;
+  top:3px;bottom:3px;left:3px;
+  width:calc((100% - 12px) / 3);
+  border-radius:8px;
+  background:var(--accent);
+  transform:translateX(calc(var(--tab-idx) * (100% + 3px)));
+  transition:transform .34s cubic-bezier(.22,1,.36,1);
+  pointer-events:none;
+  z-index:0;
 }
-.tab[aria-selected=true]{background:var(--accent);color:#09090b;font-weight:600}
+.tab{
+  position:relative;z-index:1;
+  background:transparent;border:0;border-radius:8px;color:var(--sub);
+  font:500 12px/1 'Poppins',sans-serif;padding:8px 4px;cursor:pointer;
+  transition:color .24s ease,transform .14s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.tab:hover:not([aria-selected=true]){color:var(--text)}
+.tab:active{transform:scale(.97)}
+.tab[aria-selected=true]{color:#09090b;font-weight:600}
 button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+
+/* Smooth Content Transition on Tab Switch */
+@keyframes panelGlideNext{
+  from{opacity:.25;transform:translateX(14px)}
+  to{opacity:1;transform:translateX(0)}
+}
+@keyframes panelGlidePrev{
+  from{opacity:.25;transform:translateX(-14px)}
+  to{opacity:1;transform:translateX(0)}
+}
+.panel-glide-next{animation:panelGlideNext .28s cubic-bezier(.22,1,.36,1)}
+.panel-glide-prev{animation:panelGlidePrev .28s cubic-bezier(.22,1,.36,1)}
+
+@media (prefers-reduced-motion:reduce){
+  .tab-glider{transition:none}
+  .cal-popover.open,.anim-next,.anim-prev,.anim-fade,.panel-glide-next,.panel-glide-prev{animation:calFade .1s linear}
+}
 
 /* Line Chart */
 .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .chart-wrap{width:100%;overflow:hidden}
-.chart-wrap svg{width:100%;height:136px;display:block}
+.chart-wrap svg{width:100%;height:142px;display:block}
 
-/* Session Log */
+/* Session & Summary Log (Unified across Harian, Mingguan, Bulanan) */
 .row{
   display:flex;justify-content:space-between;align-items:center;gap:10px;
   padding:8px 0;border-top:1px solid var(--line);
@@ -445,23 +476,28 @@ footer{text-align:center;font-size:10.5px;color:var(--muted)}
   </div>
 
   <div class="col">
-    <nav class="tabs" role="tablist">
+    <nav class="tabs" id="periodTabs" role="tablist">
+      <div class="tab-glider" id="tabGlider" aria-hidden="true"></div>
       <button class="tab" role="tab" aria-selected="true" onclick="renderPeriod('harian',this)">Harian</button>
       <button class="tab" role="tab" aria-selected="false" onclick="renderPeriod('mingguan',this)">Mingguan</button>
       <button class="tab" role="tab" aria-selected="false" onclick="renderPeriod('bulanan',this)">Bulanan</button>
     </nav>
 
     <section class="card">
-      <div class="head">
-        <h2 id="chartTitle"></h2>
-        <span class="meta" id="chartUnit"></span>
+      <div id="chartPanel">
+        <div class="head">
+          <h2 id="chartTitle"></h2>
+          <span class="meta" id="chartUnit"></span>
+        </div>
+        <div class="chart-wrap" id="chartBars"></div>
       </div>
-      <div class="chart-wrap" id="chartBars"></div>
     </section>
 
     <section class="card">
-      <div class="head"><h2 id="logTitle"></h2><span class="meta">Hanya Sesi Terpapar</span></div>
-      <div id="logList"></div>
+      <div id="logPanel">
+        <div class="head"><h2 id="logTitle"></h2><span class="meta" id="logMeta">Hanya Sesi Terpapar</span></div>
+        <div id="logList"></div>
+      </div>
     </section>
 
     <button id="btnExport" onclick="exportExcelWithCharts()">
@@ -684,6 +720,7 @@ let calDirection = 0;
 let yearAnchor = displayedMonth.getFullYear();
 let pendingFocusKey = null;
 let currentPeriod = 'harian';
+let currentTabIdx = 0;
 
 // Active dashboard state
 let sessions = [];
@@ -698,7 +735,7 @@ let weekValues = [];
 let monthLabels = [];
 let monthValues = [];
 
-// Semantic colors: Tinggi (>= 5.0) = Merah, Sedang/Lumayan (2.5 - 4.99) = Kuning, Rendah/Aman (< 2.5) = Hijau
+// Semantic colors: Tinggi (>= 5.0) = Merah, Sedang (2.5 - 4.99) = Kuning, Aman (< 2.5) = Hijau
 const levelColor = v => v >= 5.0 ? 'var(--danger)' : v >= 2.5 ? 'var(--warn)' : 'var(--safe)';
 const ink = v => v > 0 ? levelColor(v) : 'var(--muted)';
 
@@ -1118,22 +1155,36 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* ─── Threshold-Colored Line Chart (Tanpa NAB ON/OFF) ──────── */
-function drawLineChart(points, digits) {
-  const W = 420, H = 136;
+/* ─── Scale-Adaptive Line Chart ──────────────────────────────
+   - Harian: skala mengarah ke puncak getaran tertinggi (ahv)
+   - Mingguan & Bulanan: fokus rentang 2.5 - 5.0 (dan meluas jika > 5.0)
+───────────────────────────────────────────────────────────── */
+function drawLineChart(points, digits, mode = 'harian') {
+  const W = 420, H = 142;
   const padL = 14, padR = 44, padT = 22, padB = 22;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const base = padT + plotH;
 
   const rawMax = Math.max(0, ...points.map(p => p.val));
-  const rawMin = Math.min(...points.map(p => p.val));
+  const minVal = 0;
+  let maxVal = 5.0;
 
-  let minVal = 0;
-  let maxVal = Math.max(4.0, Math.ceil(rawMax * 1.2));
-
-  if (points.length > 1 && rawMin > 2) {
-    minVal = Math.max(0, Math.floor(rawMin * 0.65));
+  if (mode === 'harian') {
+    // Fokus pada angka tertinggi sebuah getaran (ahv)
+    if (rawMax > 0) {
+      const paddedPeak = rawMax * 1.15;
+      maxVal = paddedPeak <= 10
+        ? Math.max(6.0, Math.ceil(paddedPeak))
+        : Math.ceil(paddedPeak / 2) * 2;
+    } else {
+      maxVal = 10.0;
+    }
+  } else {
+    // Mingguan & Bulanan: skala dasar 2.5 sampai 5.0, dan otomatis naik jika > 5.0
+    maxVal = rawMax > 5.0
+      ? +(Math.ceil(rawMax * 1.15 * 2) / 2).toFixed(1)
+      : 5.0;
   }
 
   const span = Math.max(1, maxVal - minVal);
@@ -1159,21 +1210,42 @@ function drawLineChart(points, digits) {
 
   const t5 = clamp((yOf(5.0) - padT) / plotH, 0, 1);
   const t25 = clamp((yOf(2.5) - padT) / plotH, t5, 1);
-  const feather = 0.015;
+  const feather = 0.012;
   const s5a = (clamp(t5 - feather, 0, 1) * 100).toFixed(2);
   const s5b = (clamp(t5 + feather, 0, 1) * 100).toFixed(2);
   const s25a = (clamp(t25 - feather, 0, 1) * 100).toFixed(2);
   const s25b = (clamp(t25 + feather, 0, 1) * 100).toFixed(2);
 
-  const midVal = +((minVal + maxVal) / 2).toFixed(1);
-  const refLines = `
-    <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--line)" stroke-width="1"/>
-    <text x="${W - padR + 5}" y="${padT + 3}" fill="var(--muted)" font-size="8.5" font-family="Poppins,sans-serif">${maxVal.toFixed(1)}</text>
-    <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 3"/>
-    <text x="${W - padR + 5}" y="${padT + plotH / 2 + 3}" fill="var(--muted)" font-size="8.5" font-family="Poppins,sans-serif">${midVal.toFixed(1)}</text>
-    <line x1="${padL}" y1="${base}" x2="${W - padR}" y2="${base}" stroke="var(--tick)" stroke-width="1"/>
-    <text x="${W - padR + 5}" y="${base + 3}" fill="var(--muted)" font-size="8.5" font-family="Poppins,sans-serif">${minVal.toFixed(1)}</text>
-  `;
+  let refLines = '';
+  if (mode === 'harian') {
+    const midVal = +((minVal + maxVal) / 2).toFixed(1);
+    refLines = `
+      <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--line)" stroke-width="1"/>
+      <text x="${W - padR + 5}" y="${padT + 3}" fill="var(--muted)" font-size="8.5" font-weight="600" font-family="Poppins,sans-serif">${maxVal.toFixed(1)}</text>
+      <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 3"/>
+      <text x="${W - padR + 5}" y="${padT + plotH / 2 + 3}" fill="var(--muted)" font-size="8.5" font-family="Poppins,sans-serif">${midVal.toFixed(1)}</text>
+      <line x1="${padL}" y1="${base}" x2="${W - padR}" y2="${base}" stroke="var(--tick)" stroke-width="1"/>
+      <text x="${W - padR + 5}" y="${base + 3}" fill="var(--muted)" font-size="8.5" font-family="Poppins,sans-serif">0.0</text>
+    `;
+  } else {
+    // Mingguan & Bulanan: selalu tampilkan garis & angka 2.5 dan 5.0 (+ puncak atas jika > 5.0)
+    const y25 = +yOf(2.5).toFixed(1);
+    const y50 = +yOf(5.0).toFixed(1);
+    const overFiveTop = rawMax > 5.0 ? `
+      <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--line)" stroke-width="1"/>
+      <text x="${W - padR + 5}" y="${padT + 3}" fill="var(--danger)" font-size="8.5" font-weight="600" font-family="Poppins,sans-serif">${maxVal.toFixed(1)}</text>
+    ` : '';
+
+    refLines = `
+      ${overFiveTop}
+      <line x1="${padL}" y1="${y50}" x2="${W - padR}" y2="${y50}" stroke="color-mix(in srgb,var(--danger) 42%,transparent)" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="${W - padR + 5}" y="${y50 + 3}" fill="var(--danger)" font-size="8.5" font-weight="600" font-family="Poppins,sans-serif">5.0</text>
+      <line x1="${padL}" y1="${y25}" x2="${W - padR}" y2="${y25}" stroke="color-mix(in srgb,var(--warn) 48%,transparent)" stroke-width="1" stroke-dasharray="2 3"/>
+      <text x="${W - padR + 5}" y="${y25 + 3}" fill="var(--warn)" font-size="8.5" font-weight="600" font-family="Poppins,sans-serif">2.5</text>
+      <line x1="${padL}" y1="${base}" x2="${W - padR}" y2="${base}" stroke="var(--tick)" stroke-width="1"/>
+      <text x="${W - padR + 5}" y="${base + 3}" fill="var(--muted)" font-size="8.5" font-family="Poppins,sans-serif">0.0</text>
+    `;
+  }
 
   const pointDots = coords.map(c => {
     const col = levelColor(c.val);
@@ -1226,22 +1298,46 @@ const logRow = (title, note, val, tag, customColor) => {
   return `<div class="row"><div><div class="row-title">${title}</div><div class="meta">${note}</div></div><div class="val"><strong style="color:${c}">${val.toFixed(2)} m/s²</strong><span style="color:${c}">${tag}</span></div></div>`;
 };
 
+function triggerSmoothPanelGlide(dir) {
+  if (!dir) return;
+  const cls = dir > 0 ? 'panel-glide-next' : 'panel-glide-prev';
+  ['chartPanel', 'logPanel'].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.classList.remove('panel-glide-next', 'panel-glide-prev');
+    void el.offsetWidth;
+    el.classList.add(cls);
+  });
+}
+
 function renderPeriod(key, btn) {
+  const tabMap = { harian: 0, mingguan: 1, bulanan: 2 };
+  const nextIdx = tabMap[key] ?? 0;
+  const dir = nextIdx - currentTabIdx;
+  currentTabIdx = nextIdx;
   currentPeriod = key;
-  if (btn) document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t === btn));
+
+  const tabsEl = $('periodTabs');
+  if (tabsEl) tabsEl.style.setProperty('--tab-idx', nextIdx);
+
+  if (btn) {
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t === btn));
+    triggerSmoothPanelGlide(dir);
+  }
+
   const titles = {
-    harian: ['Tren intensitas sesi aktif', 'ahv (m/s²)', 'Log sesi terkena getaran'],
-    mingguan: ['Rekap harian (siklus 7 hari)', 'A(8) m/s²', 'Catatan mingguan perangkat'],
-    bulanan: ['Rekap bulanan (30 hari)', 'A(8) m/s²', 'Arsip siklus bulanan']
+    harian: ['Tren intensitas sesi aktif', 'ahv (m/s²)', 'Log sesi terkena getaran', 'Hanya Sesi Terpapar'],
+    mingguan: ['Rekap harian (siklus 7 hari)', 'A(8) m/s²', 'Catatan mingguan perangkat', 'Siklus 7 Hari'],
+    bulanan: ['Rekap bulanan (30 hari)', 'A(8) m/s²', 'Arsip siklus bulanan', 'Siklus 30 Hari']
   }[key];
-  ['chartTitle', 'chartUnit', 'logTitle'].forEach((id, i) => $(id).textContent = titles[i]);
+  ['chartTitle', 'chartUnit', 'logTitle', 'logMeta'].forEach((id, i) => $(id).textContent = titles[i]);
 
   if (key === 'harian') {
     const endLabel = selectedDateKey === todayKey ? timeStr : 'Selesai';
     const pts = sessions.length
       ? sessions.map(s => ({ label: s.start, endLabel: s.end, val: s.ahv }))
       : [{ label: 'Awal', endLabel, val: 0 }];
-    drawLineChart(pts, 2);
+    drawLineChart(pts, 2, 'harian');
 
     $('logList').innerHTML = sessions.length
       ? sessions.map(s => logRow(
@@ -1258,25 +1354,30 @@ function renderPeriod(key, btn) {
           'Standby'
         );
   } else if (key === 'mingguan') {
-    // Grafik tetap menampilkan H1 - H7
-    drawLineChart(weekValues.map((val, i) => ({ label: `H${i + 1}`, val })), 2);
+    drawLineChart(weekValues.map((val, i) => ({ label: `H${i + 1}`, val })), 2, 'mingguan');
 
-    // Di awal hanya tampil 1 baris (Hari ke-1). Hari ke-2 s.d. ke-7 baru muncul saat sudah ada data hari tsb.
-    const visibleDays = weekDaysData.filter((d, idx) => idx === 0 || d.hasData);
-    $('logList').innerHTML = visibleDays.map(d => {
-      const excessNote = d.a8 > 5 ? ` · Lebih +${(d.a8 - 5).toFixed(2)} m/s² dari NAB` : '';
-      const statusTag = d.a8 >= 5 ? 'Melebihi NAB' : d.a8 >= 2.5 ? 'Waspada (EAV)' : d.a8 > 0 ? 'Aman' : 'Standby';
-      return logRow(
-        `${d.dateLabel} (Hari ke-${d.dayNum})`,
-        `Total terpapar ${d.mins} menit${excessNote}`,
-        d.a8,
-        statusTag
-      );
-    }).join('');
+    // Disamaratakan dengan Harian & Bulanan: 1 baris ringkasan siklus 7 hari yang konsisten
+    const activeWeekDays = weekDaysData.filter(d => d.hasData);
+    const weekPeakA8 = activeWeekDays.length ? Math.max(...activeWeekDays.map(d => d.a8)) : liveA8;
+    const weekCycleTag = activeWeekDays.length > 1 ? `${activeWeekDays.length} hari aktif` : 'Hari ke-1';
+    $('logList').innerHTML = logRow(
+      `${weekDaysData[0].dateLabel} – ${weekDaysData[6].dateLabel}`,
+      'Siklus reset otomatis tiap 7 hari kerja',
+      weekPeakA8,
+      weekCycleTag
+    );
   } else {
     const selObj = parseDateKey(selectedDateKey);
-    drawLineChart(monthValues.map((val, i) => ({ label: `M${i + 1}`, val })), 2);
-    $('logList').innerHTML = logRow(selObj.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }), 'Siklus reset otomatis tiap 30 hari kerja', liveA8, 'Minggu ke-1');
+    drawLineChart(monthValues.map((val, i) => ({ label: `M${i + 1}`, val })), 2, 'bulanan');
+    const activeMonthWeeks = monthValues.filter(v => v > 0);
+    const monthPeakA8 = activeMonthWeeks.length ? Math.max(...activeMonthWeeks) : liveA8;
+    const monthCycleTag = activeMonthWeeks.length > 1 ? `${activeMonthWeeks.length} minggu aktif` : 'Minggu ke-1';
+    $('logList').innerHTML = logRow(
+      selObj.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }),
+      'Siklus reset otomatis tiap 30 hari kerja',
+      monthPeakA8,
+      monthCycleTag
+    );
   }
 }
 
