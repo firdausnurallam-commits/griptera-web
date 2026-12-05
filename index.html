@@ -10,113 +10,307 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
-:root{--bg:#f4f4f5;--card:#fff;--raise:#f4f4f5;--line:#e4e4e7;--tick:#a1a1aa;--text:#09090b;--sub:#52525b;--muted:#71717a;--accent:#FF760A;--accent-hover:#FF6F00;--safe:#00b368;--warn:#f29f05;--danger:#eb2632}
-@media (prefers-color-scheme:dark){:root{--bg:#09090b;--card:#121214;--raise:#1c1c1f;--line:#27272a;--tick:#52525b;--text:#fafafa;--sub:#a1a1aa;--muted:#71717a;--safe:#22e58b;--warn:#ffd014;--danger:#ff4d5a}}
+:root{
+  --bg:#f4f4f5;--card:#ffffff;--raise:#f4f4f5;--line:#e4e4e7;--tick:#a1a1aa;
+  --text:#09090b;--sub:#52525b;--muted:#71717a;
+  --accent:#FF760A;--accent-hover:#FF6F00;--brand-yellow:#FFE400;
+  --safe:#00b368;--warn:#f29f05;--danger:#eb2632;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#09090b;--card:#121214;--raise:#1c1c1f;--line:#27272a;--tick:#52525b;
+    --text:#fafafa;--sub:#a1a1aa;--muted:#71717a;
+    --accent:#FF760A;--accent-hover:#FF6F00;--brand-yellow:#FFE400;
+    --safe:#22e58b;--warn:#ffd014;--danger:#ff4d5a;
+  }
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font:400 13px/1.45 'Poppins',system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:12px 12px 20px}
+body{
+  background:var(--bg);color:var(--text);
+  font:400 13px/1.45 'Poppins',system-ui,-apple-system,sans-serif;
+  font-variant-numeric:tabular-nums;
+  padding:12px 12px 20px;
+}
 .app{max-width:480px;margin:auto;display:grid;gap:10px;align-items:start}
 .col{display:grid;gap:10px;min-width:0}
-header{display:flex;justify-content:center;align-items:center;padding:4px 2px 10px;border-bottom:1.5px solid var(--text)}
-.brand-logo{display:block;height:30px;width:auto;max-width:100%;color:var(--text)}
+header{
+  display:flex;justify-content:center;align-items:center;
+  padding:4px 2px 10px;border-bottom:1.5px solid var(--text);
+}
+.brand-logo{
+  display:block;height:30px;width:auto;max-width:100%;color:var(--text);
+}
 h2{font-size:13px;font-weight:600;line-height:1.3}
 .meta{font-size:11px;color:var(--muted)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
-.hero-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--line)}
-.sync-pill{font-size:11px;font-weight:500;color:var(--muted)}
-.cal-trigger{display:inline-flex;align-items:center;gap:6px;background:var(--raise);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:5px 10px;font:500 11px/1 'Poppins',sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
-.cal-trigger:hover,.cal-trigger[aria-expanded="true"]{border-color:var(--accent)}
-.cal-trigger svg{color:var(--accent)}
-.cal-popover{display:none;width:100%;max-width:300px;margin:0 auto 12px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;user-select:none}
+
+/* Hero Top & Calendar Trigger (Ikon titik dihilangkan) */
+.hero-top{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--line);
+}
+.sync-pill{
+  display:inline-flex;align-items:center;
+  font-size:11px;font-weight:500;color:var(--muted);
+}
+.sync-pill.active{color:var(--sub)}
+.cal-trigger{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--raise);color:var(--text);
+  border:1px solid var(--line);border-radius:9px;
+  padding:5px 10px;font:500 11px/1 'Poppins',sans-serif;
+  cursor:pointer;transition:border-color .15s,background .15s;
+}
+.cal-trigger:hover{border-color:var(--accent)}
+.cal-trigger[aria-expanded="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--raise))}
+.cal-trigger svg{color:var(--accent);flex-shrink:0}
+
+/* Calendar Popover */
+.cal-popover{
+  display:none;width:100%;max-width:300px;margin:0 auto 12px;padding:12px;
+  background:var(--bg);border:1px solid var(--line);border-radius:14px;
+  user-select:none;
+}
 .cal-popover.open{display:block;animation:calFade .16s cubic-bezier(.23,1,.32,1)}
-.cal-hdr{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:8px}
-.cal-icon-btn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:none;border:0;border-radius:9px;color:var(--muted);cursor:pointer;font-size:15px;transition:background .15s,color .15s}
+.cal-hdr{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;
+  margin-bottom:8px;
+}
+.cal-icon-btn{
+  display:flex;align-items:center;justify-content:center;
+  width:28px;height:28px;flex-shrink:0;
+  background:none;border:0;border-radius:9px;color:var(--muted);
+  cursor:pointer;transition:background .15s,color .15s;
+}
 .cal-icon-btn:hover{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}
 .cal-nav-group{display:flex;align-items:center;gap:2px}
-.cal-qbtn{background:none;border:0;border-radius:8px;padding:4px 6px;font:600 12.5px/1.2 'Poppins',sans-serif;color:var(--text);cursor:pointer}
-.cal-qbtn:hover,.cal-qbtn.active{background:color-mix(in srgb,var(--text) 8%,transparent)}
-.cal-viewport{overflow:hidden}
-@keyframes calSlideNext{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
-@keyframes calSlidePrev{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+
+.cal-qbtn{
+  background:none;border:0;border-radius:8px;
+  padding:4px 6px;font:600 12.5px/1.2 'Poppins',sans-serif;letter-spacing:-.01em;
+  color:var(--text);cursor:pointer;transition:background .15s,color .15s;
+}
+.cal-qbtn:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.cal-qbtn.active{background:color-mix(in srgb,var(--text) 9%,transparent)}
+.cal-sep{
+  background:none;border:0;border-radius:6px;
+  padding:4px 2px;font:500 12px/1.2 'Poppins',sans-serif;
+  color:color-mix(in srgb,var(--muted) 45%,transparent);
+  cursor:pointer;transition:color .15s;
+}
+.cal-sep:hover{color:var(--muted)}
+
+.cal-viewport{position:relative;overflow:hidden}
+@keyframes calSlideNext{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes calSlidePrev{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
 @keyframes calFade{from{opacity:0}to{opacity:1}}
 .anim-next{animation:calSlideNext .18s cubic-bezier(.23,1,.32,1)}
 .anim-prev{animation:calSlidePrev .18s cubic-bezier(.23,1,.32,1)}
-.anim-fade{animation:calFade .15s ease}
-.cal-dow-row,.cal-days-grid{display:grid;grid-template-columns:repeat(7,1fr)}
-.cal-dow-row{margin-bottom:4px}
-.cal-days-grid{row-gap:2px}
-.cal-dow{display:flex;height:26px;align-items:center;justify-content:center;font-size:10.5px;font-weight:500;color:var(--muted)}
+.anim-fade{animation:calFade .15s cubic-bezier(.23,1,.32,1)}
+
+.cal-dow-row{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px}
+.cal-dow{
+  display:flex;height:26px;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:500;color:var(--muted);
+}
+.cal-days-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
 .cal-cell{display:flex;height:32px;align-items:center;justify-content:center}
-.cal-day-btn{position:relative;display:flex;width:32px;height:32px;align-items:center;justify-content:center;border-radius:9999px;border:1px solid transparent;background:none;font:500 12px/1 'Poppins',sans-serif;color:var(--text);cursor:pointer;transition:background .15s}
+.cal-day-btn{
+  position:relative;z-index:1;
+  display:flex;width:32px;height:32px;align-items:center;justify-content:center;
+  border-radius:9999px;border:1px solid transparent;background:none;
+  font:500 12px/1 'Poppins',sans-serif;color:var(--text);
+  cursor:pointer;transition:background .15s,color .15s,border-color .15s;
+}
 .cal-day-btn.outside{color:color-mix(in srgb,var(--muted) 45%,transparent)}
-.cal-day-btn:not(.selected):not(:disabled):hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
-.cal-day-btn.today:not(.selected){border-color:var(--line);font-weight:700}
-.cal-day-btn.selected{background:var(--accent);color:#09090b;font-weight:700}
-.cal-day-btn:disabled{pointer-events:none;opacity:.28}
-.cal-ev-dot{position:absolute;bottom:3px;width:4px;height:4px;border-radius:9999px;background:var(--accent)}
-.cal-day-btn.selected .cal-ev-dot{background:#09090b}
-.cal-picker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 0}
-.cal-pick-btn{height:38px;border:0;border-radius:9px;background:none;font:500 12.5px/1 'Poppins',sans-serif;color:var(--text);cursor:pointer}
+.cal-day-btn:not(.selected):not(:disabled):hover{
+  background:color-mix(in srgb,var(--text) 6%,transparent);
+}
+.cal-day-btn.has-data:not(.selected){
+  background:color-mix(in srgb,var(--accent) 14%,transparent);
+  color:var(--accent);
+  font-weight:600;
+}
+.cal-day-btn.today:not(.selected){
+  border-color:var(--line);font-weight:700;
+}
+.cal-day-btn.selected{
+  background:var(--accent);color:#09090b;font-weight:700;
+}
+.cal-day-btn:disabled{
+  pointer-events:none;color:var(--muted);opacity:.28;
+}
+
+/* Month & Year Picker Grids */
+.cal-picker-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 0;
+}
+.cal-pick-btn{
+  display:flex;height:38px;align-items:center;justify-content:center;
+  border:0;border-radius:9px;background:none;
+  font:500 12.5px/1 'Poppins',sans-serif;color:var(--text);
+  cursor:pointer;transition:background .15s,color .15s;
+}
 .cal-pick-btn:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
 .cal-pick-btn.active{background:var(--accent);color:#09090b;font-weight:600}
-.cal-pick-btn:disabled{opacity:.28;pointer-events:none}
-.cal-footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted)}
-.cal-today-link{background:none;border:0;color:var(--accent);font:600 11px/1 'Poppins',sans-serif;cursor:pointer;padding:2px 4px}
+.cal-decade-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2px;margin-bottom:4px;
+}
+.cal-decade-label{font-size:11px;font-weight:500;color:var(--muted)}
+
+.cal-footer{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  margin-top:8px;padding-top:8px;border-top:1px solid var(--line);
+  font-size:10.5px;color:var(--muted);
+}
+.cal-legend{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:2px 6px;border-radius:6px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);
+  color:var(--accent);font-weight:500;
+}
+.cal-today-link{
+  background:none;border:0;color:var(--accent);
+  font:600 11px/1 'Poppins',sans-serif;cursor:pointer;padding:2px 4px;
+}
+.cal-today-link:hover{color:var(--accent-hover);text-decoration:underline}
+
+/* Compact Hero */
 .hero-grid{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center}
 .gauge{position:relative;width:132px;height:132px;margin:auto}
 .gauge svg{width:100%;height:100%;transform:rotate(-90deg);fill:none;display:block}
-#ring{stroke:var(--safe);stroke-width:9;stroke-linecap:round;stroke-dasharray:402.12;stroke-dashoffset:402.12;transition:stroke-dashoffset .45s ease-out,stroke .3s ease}
-.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.gauge-center small{font-size:10px;font-weight:600;color:var(--muted)}
-.gauge-center strong{font-size:27px;font-weight:700;line-height:1.15}
+#ring{
+  stroke:var(--safe);stroke-width:9;stroke-linecap:round;
+  stroke-dasharray:402.12;stroke-dashoffset:402.12;
+  transition:stroke-dashoffset .45s ease-out,stroke .3s ease;
+}
+.gauge-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+}
+.gauge-center small{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.3px}
+.gauge-center strong{font-size:27px;font-weight:700;line-height:1.15;color:var(--text);margin-top:1px}
 .stats{display:grid;gap:6px}
-.stat-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.stat-row{
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  padding:5px 0;border-bottom:1px solid var(--line);
+}
 .stat-row:last-child{border-bottom:0;padding-bottom:0}
 .stat-row span{font-size:11.5px;color:var(--sub)}
 .stat-row strong{font-size:12.5px;font-weight:600;text-align:right}
-.anomaly{display:none;margin-top:10px;padding:9px 11px;background:color-mix(in srgb,var(--danger) 11%,transparent);border:1px solid color-mix(in srgb,var(--danger) 38%,transparent);border-left:3px solid var(--danger);border-radius:9px;font-size:11.5px;line-height:1.4;color:var(--danger);font-weight:500}
+#remVal{color:var(--text)}
+
+.anomaly{
+  display:none;margin-top:10px;padding:9px 11px;
+  background:color-mix(in srgb,var(--danger) 11%,transparent);
+  border:1px solid color-mix(in srgb,var(--danger) 38%,transparent);
+  border-left:3px solid var(--danger);border-radius:9px;
+  font-size:11.5px;line-height:1.4;color:var(--danger);font-weight:500;
+}
 .anomaly.show{display:block}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
-.tab{background:none;border:0;border-radius:8px;color:var(--sub);font:500 12px/1 'Poppins',sans-serif;padding:8px 4px;cursor:pointer;transition:background .2s,color .2s}
-.tab[aria-selected=true]{background:var(--accent);color:#09090b;font-weight:600}
+
+/* Smooth Sliding Tabs (Revisi #6) */
+.tabs{
+  position:relative;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  background:var(--card);border:1px solid var(--line);
+  border-radius:11px;padding:3px;gap:3px;
+}
+.tab-glider{
+  position:absolute;
+  top:3px;bottom:3px;left:3px;
+  width:calc((100% - 12px) / 3);
+  background:var(--accent);
+  border-radius:8px;
+  transition:transform .28s cubic-bezier(.22,1,.36,1);
+  pointer-events:none;
+  z-index:0;
+}
+.tab{
+  position:relative;z-index:1;
+  background:none;border:0;border-radius:8px;color:var(--sub);
+  font:500 12px/1 'Poppins',sans-serif;padding:8px 4px;cursor:pointer;
+  transition:color .22s ease;
+}
+.tab[aria-selected=true]{color:#09090b;font-weight:600}
 button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
-.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.head-right{display:flex;align-items:center;gap:10px}
-.nab-switch{display:none;align-items:center;gap:6px;background:none;border:0;cursor:pointer;font:600 10.5px/1 'Poppins',sans-serif;color:var(--sub);padding:2px}
-.nab-switch.show{display:inline-flex}
-.nab-track{width:28px;height:16px;border-radius:9999px;background:var(--line);position:relative;transition:background .2s}
-.nab-thumb{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.23,1,.32,1)}
-.nab-switch[aria-checked="true"] .nab-track{background:var(--accent)}
-.nab-switch[aria-checked="true"] .nab-thumb{transform:translateX(12px)}
-.chart-wrap{width:100%;overflow:hidden;min-height:150px;transition:opacity .14s ease}
-.chart-wrap.swap{opacity:0}
-.chart-wrap svg{width:100%;height:auto;display:block}
-.chart-wrap text{font:500 8.5px 'Poppins',sans-serif;fill:var(--muted)}
-.bar{transform-box:fill-box;transform-origin:bottom;animation:barGrow .45s cubic-bezier(.23,1,.32,1) both;animation-delay:var(--d,0ms)}
-@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-.nab-line{transition:opacity .25s ease}
-.nab-line.off{opacity:0}
-.chart-note{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted);line-height:1.6}
-.chart-note:empty{display:none}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+
+/* Smooth Panel Transition (Revisi #6) */
+.panel-transition{
+  transition:opacity .22s ease, transform .24s cubic-bezier(.22,1,.36,1);
+}
+.panel-transition.is-switching{
+  opacity:0;
+  transform:translateY(5px);
+}
+
+/* Chart Header & NAB Toggle Switch (Revisi #2) */
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;min-height:22px}
+.head-right{display:flex;align-items:center;gap:8px}
+.nab-toggle{
+  display:none;align-items:center;gap:6px;
+  cursor:pointer;user-select:none;
+  font-size:10.5px;font-weight:500;color:var(--sub);
+  background:var(--raise);border:1px solid var(--line);
+  padding:3px 7px;border-radius:999px;
+  transition:border-color .15s, color .15s;
+}
+.nab-toggle.visible{display:inline-flex}
+.nab-toggle:hover{border-color:var(--accent)}
+.nab-toggle input{position:absolute;opacity:0;width:0;height:0}
+.nab-switch{
+  position:relative;width:24px;height:14px;
+  background:var(--tick);border-radius:999px;
+  transition:background .2s ease;flex-shrink:0;
+}
+.nab-switch::after{
+  content:"";position:absolute;top:2px;left:2px;
+  width:10px;height:10px;border-radius:50%;
+  background:#ffffff;
+  transition:transform .2s cubic-bezier(.22,1,.36,1);
+}
+.nab-toggle input:checked + .nab-switch{background:var(--danger)}
+.nab-toggle input:checked + .nab-switch::after{transform:translateX(10px)}
+
+/* Line Chart */
+.chart-wrap{width:100%;overflow:hidden}
+.chart-wrap svg{width:100%;height:146px;display:block}
+.chart-empty{
+  height:146px;display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;color:var(--muted);text-align:center;
+  border:1px dashed var(--line);border-radius:10px;
+}
+
+/* Session Log */
+.row{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:8px 0;border-top:1px solid var(--line);
+}
 .row:first-child{border-top:0;padding-top:2px}
 .row:last-child{padding-bottom:0}
 .row-title{font-size:12px;font-weight:600}
 .val{text-align:right;white-space:nowrap}
 .val strong{display:block;font-size:12.5px;font-weight:600}
 .val span{display:block;font-size:10.5px;font-weight:500}
-.empty{font-size:11.5px;color:var(--muted);text-align:center;padding:8px 0}
-#logList{transition:opacity .14s ease}
-#logList.swap{opacity:0}
-#btnExport{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--accent);color:#09090b;border:0;border-radius:11px;padding:11px 14px;font:600 13px/1 'Poppins',sans-serif;cursor:pointer;transition:background .15s,transform .1s,opacity .15s}
+
+/* Download Button */
+#btnExport{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:7px;
+  background:var(--accent);color:#09090b;border:0;border-radius:11px;
+  padding:11px 14px;font:600 13px/1 'Poppins',sans-serif;cursor:pointer;
+  transition:background .15s,transform .1s,opacity .15s;
+}
 #btnExport:hover:not(:disabled){background:var(--accent-hover)}
 #btnExport:active{transform:scale(.99)}
 #btnExport:disabled{opacity:.6;cursor:wait}
 footer{text-align:center;font-size:10.5px;color:var(--muted)}
-@media (prefers-reduced-motion:reduce){.bar,.anim-next,.anim-prev,.anim-fade,.cal-popover.open{animation:none}.chart-wrap,#logList{transition:none}}
+
 @media (min-width:820px){
   body{padding:20px 24px}
-  .app{max-width:980px;grid-template-columns:340px minmax(0,1fr);column-gap:16px}
+  .app{max-width:980px;grid-template-columns:340px minmax(0,1fr);column-gap:16px;row-gap:10px}
   header,footer{grid-column:1/-1}
+  .brand-logo{height:34px}
   .hero-grid{grid-template-columns:1fr;gap:12px}
   .gauge{width:144px;height:144px}
 }
@@ -125,30 +319,49 @@ footer{text-align:center;font-size:10.5px;color:var(--muted)}
 <body>
 <main class="app" id="app">
   <header>
-    <!-- GANTI blok <svg> ini dengan SVG logo GRIPTERA aslimu (class="brand-logo") -->
-    <svg class="brand-logo" viewBox="0 0 240 40" role="img" aria-label="GRIPTERA" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="gg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FF760A"/><stop offset="100%" stop-color="#FFE400"/></linearGradient></defs>
-      <text x="120" y="31" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="32" letter-spacing="3" fill="url(#gg)">GRIPTERA</text>
+    <svg class="brand-logo" viewBox="0 0 802 154" role="img" aria-label="GRIPTERA" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gripteraPulseGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+          <stop offset="0%" stop-color="#FF760A"/>
+          <stop offset="100%" stop-color="#FFE400"/>
+        </linearGradient>
+      </defs>
+      <path fill="currentColor" fill-rule="evenodd" d="M239.5,63.2L239.0,62.8L171.2,62.8L170.8,63.2L185.0,79.5L185.0,80.5L170.0,96.2L195.8,96.5L196.5,97.2L193.0,107.5L193.0,108.5L192.0,110.5L191.8,112.2L191.2,112.8L191.0,114.5L187.2,118.2L184.0,119.5L110.2,119.5L107.8,119.0L103.0,117.0L100.0,115.0L96.8,111.8L80.5,89.2L78.5,87.2L43.5,87.2L43.0,88.5L43.2,94.5L44.8,98.0L74.2,138.8L80.5,144.8L88.2,149.5L91.8,150.8L95.5,151.2L189.2,151.2L197.8,146.2L205.2,140.5L217.8,128.5L220.5,124.2L223.8,116.8L226.8,105.5L227.5,104.2L228.8,98.8L230.8,93.2L231.8,88.8L233.5,84.0L234.8,78.5L235.5,77.2L235.8,75.2ZM638.8,62.5L632.0,88.0L629.0,101.2L628.2,102.8L628.0,105.2L627.2,106.8L623.0,124.8L638.2,125.0L638.8,124.5L643.8,105.0L643.8,103.8L644.8,101.0L644.8,99.8L645.8,97.0L645.8,95.8L646.8,93.0L646.8,91.8L647.8,89.0L648.0,86.8L648.8,85.0L649.0,82.8L649.8,81.0L649.8,79.5L650.5,77.2L651.2,76.5L684.0,76.5L685.5,77.5L687.8,80.0L688.2,83.2L688.0,84.2L686.0,86.8L683.2,89.0L681.5,90.0L659.2,90.0L652.8,96.2L652.8,97.0L675.5,124.8L694.5,125.0L694.8,124.2L678.5,103.8L678.5,103.2L679.0,102.8L682.2,102.8L687.2,101.8L692.2,99.8L697.5,95.5L700.5,91.2L702.8,85.8L703.8,81.2L703.8,74.8L702.8,71.2L700.5,67.2L696.2,64.0L689.5,62.2ZM569.2,62.2L568.2,63.5L568.0,65.8L567.2,67.5L567.0,69.8L566.2,71.5L566.0,73.8L565.2,75.5L565.0,77.8L563.0,84.5L563.0,86.0L562.2,87.5L562.0,90.0L561.2,91.5L561.0,94.0L560.2,95.8L553.2,124.8L613.0,124.8L613.5,124.2L615.8,116.0L616.8,113.8L617.0,111.2L616.5,110.8L573.2,110.8L572.8,110.2L572.8,108.2L573.5,106.2L573.8,103.5L574.5,100.8L575.5,99.8L607.5,99.8L619.5,88.0L619.8,87.2L619.2,86.2L579.2,86.2L578.5,85.5L578.8,83.5L580.5,77.2L581.2,76.2L615.5,76.2L627.8,64.2L628.0,62.8L627.5,62.2ZM560.2,62.5L499.5,62.2L499.0,62.8L495.8,76.0L496.2,76.5L518.2,76.5L519.0,77.2L516.0,88.5L516.0,90.0L515.2,91.5L513.8,99.0L513.0,100.8L513.0,102.2L512.2,104.0L510.8,111.2L510.0,113.0L508.0,122.5L507.2,124.0L507.8,125.0L522.5,125.0L523.0,124.5L526.0,111.8L526.8,110.0L528.0,103.5L528.8,101.8L529.8,96.2L530.8,93.5L531.8,88.0L532.8,85.2L532.8,83.8L533.5,82.2L533.8,79.8L534.8,77.0L535.5,76.5L557.2,76.5L559.8,66.2ZM487.5,67.8L484.5,65.0L482.8,64.0L476.0,62.2L430.5,62.2L429.2,65.5L429.0,68.0L428.2,69.5L428.0,71.8L427.2,73.5L427.0,75.8L426.2,77.5L426.0,79.8L423.0,90.2L423.0,91.5L422.2,93.2L422.0,95.5L421.2,97.2L421.0,99.5L414.5,124.5L415.0,125.0L429.8,125.0L430.5,124.5L441.8,76.8L442.2,76.2L469.2,76.0L472.2,77.2L475.0,80.2L475.2,82.5L474.0,85.2L471.2,88.0L467.5,90.2L452.2,90.2L442.2,99.2L442.0,102.0L442.5,102.8L471.0,102.8L475.2,101.5L480.8,98.2L484.5,94.8L487.8,89.5L489.8,83.2L490.2,75.0L489.5,71.5ZM420.5,62.2L406.2,62.2L405.2,63.2L400.0,85.8L397.0,96.5L397.0,98.0L394.0,108.8L394.0,110.2L393.2,111.8L393.0,114.2L390.2,124.0L390.5,125.0L404.5,125.0L405.5,124.5L405.8,122.2L415.8,83.8L415.8,82.5L416.8,80.0L416.8,78.5L417.5,77.0L417.8,74.8L420.8,64.0ZM327.8,62.5L324.2,75.0L322.0,85.2L321.2,86.8L321.0,89.2L320.2,90.8L318.0,101.0L317.0,103.5L317.0,105.0L316.2,106.5L312.0,124.8L326.5,125.0L327.5,124.2L330.8,111.8L330.8,110.5L332.8,104.0L332.8,102.8L334.8,96.2L334.8,95.0L337.8,84.8L338.8,79.5L339.5,77.2L340.5,76.2L372.2,76.2L373.5,76.5L376.0,79.5L376.5,82.8L375.0,86.2L370.5,90.0L348.2,90.0L344.2,93.2L341.5,96.0L341.5,96.8L364.8,124.8L383.2,125.0L383.5,124.0L367.5,104.0L367.0,102.5L367.5,102.0L372.0,102.2L375.2,101.8L378.2,100.8L382.8,98.2L387.8,93.2L390.5,88.0L392.8,78.2L392.8,75.5L391.8,71.2L389.5,67.5L384.5,64.0L382.2,63.0L378.8,62.2ZM319.0,62.5L269.8,62.8L263.8,64.2L261.5,65.2L257.5,68.0L254.0,71.2L251.2,74.8L249.0,79.0L246.0,91.8L241.0,110.5L241.0,114.8L243.2,119.5L248.0,123.5L251.8,125.0L296.8,125.0L300.2,123.8L304.8,119.5L309.0,102.5L309.5,101.8L310.8,95.5L311.5,94.0L312.8,87.5L280.2,87.2L279.2,89.0L279.0,91.0L278.0,93.2L276.8,98.2L276.2,98.8L276.2,100.0L293.5,100.2L294.0,100.8L294.0,102.0L291.5,110.2L290.5,111.0L261.0,111.2L259.8,110.8L257.8,108.2L257.8,103.5L258.8,101.0L258.8,99.8L259.5,98.2L263.8,81.8L264.8,80.0L267.0,77.8L270.5,76.2L305.8,76.0L315.8,66.2ZM798.8,124.0L782.8,96.0L766.8,66.8L764.0,64.0L761.0,62.2L755.5,61.0L750.8,62.2L746.0,66.2L698.0,124.2L698.0,124.8L714.2,125.0L754.2,76.8L755.0,77.2L782.0,124.2L782.8,125.0L798.5,125.0ZM53.5,61.5L89.5,61.8L112.0,39.8L116.8,36.8L121.5,34.8L125.2,33.8L221.2,33.8L222.0,33.5L253.0,2.8L253.0,2.2L130.0,2.0L127.0,3.0L119.8,4.2L110.8,7.2L104.5,10.2L99.5,13.2L94.8,17.0Z"/>
+      <path fill="url(#gripteraPulseGrad)" d="M179.0,80.2L179.0,79.8L173.0,75.0L171.8,74.5L168.2,71.5L166.8,70.8L163.2,71.0L160.5,73.2L159.5,72.2L158.8,69.0L157.5,66.5L156.5,62.8L154.5,59.8L152.2,58.5L149.5,59.0L147.2,61.5L145.0,66.5L144.0,70.0L143.0,71.5L141.0,77.5L140.2,79.0L139.2,79.8L138.5,78.2L137.5,74.0L136.8,67.8L135.5,63.0L134.5,55.5L133.8,53.2L132.5,45.2L130.2,41.8L128.2,40.5L125.8,41.2L123.8,43.8L122.5,46.2L120.2,53.0L119.2,54.8L118.2,58.5L117.2,60.2L116.2,64.0L115.2,65.5L115.0,67.2L114.2,68.5L114.0,70.0L113.2,71.0L112.5,74.5L111.5,75.8L110.8,75.5L108.8,70.2L108.5,68.2L107.5,66.2L106.5,61.8L105.0,59.2L103.5,58.2L101.8,58.2L100.0,59.8L97.2,64.2L96.5,66.2L94.2,68.2L6.5,68.8L5.5,69.2L3.2,71.8L3.5,73.0L7.5,73.8L12.8,74.0L15.0,74.5L23.5,74.8L26.0,75.2L35.0,75.8L39.5,76.5L47.8,76.8L64.0,78.5L71.8,78.8L91.2,80.8L97.8,81.0L98.8,80.5L100.0,79.0L100.5,79.0L102.0,82.2L103.2,88.0L105.0,93.0L105.2,95.2L107.5,99.0L109.0,99.8L110.5,99.8L112.8,98.2L114.5,95.5L115.8,91.5L116.8,90.0L117.2,87.8L118.8,85.0L119.2,82.8L122.8,75.0L123.2,72.8L125.5,69.0L126.0,69.5L126.5,71.5L127.2,78.2L128.2,81.8L129.2,89.5L130.0,91.5L131.2,100.8L132.2,105.2L133.5,108.8L134.5,110.2L136.0,111.5L138.2,111.2L140.8,107.2L142.5,103.2L142.8,101.5L144.5,97.5L145.8,93.0L146.8,91.2L147.5,87.8L148.5,86.2L149.8,81.8L151.2,80.0L152.0,80.5L152.5,81.5L153.2,85.5L154.2,87.5L155.2,91.0L156.5,91.8L159.5,92.2L162.0,92.0L163.2,91.0L164.5,89.2L167.2,82.5L168.5,81.2L177.2,81.2L178.2,81.0Z"/>
+      <path fill="#FF6F00" d="M772.5,124.2L754.8,92.5L753.8,91.5L752.5,91.2L751.5,91.8L746.5,98.2L745.5,99.0L740.5,105.8L729.0,119.8L725.8,124.5L727.0,125.2L771.2,125.2L772.2,125.0Z"/>
     </svg>
   </header>
 
   <div class="col">
     <section class="card">
       <div class="hero-top">
-        <div class="sync-pill"><span id="syncTime">Sinkron --:-- WIB</span></div>
+        <div class="sync-pill" id="syncPill">
+          <span id="syncTime">Sinkron --:-- WIB</span>
+        </div>
         <button type="button" class="cal-trigger" id="calToggle" aria-expanded="false" aria-controls="calPopover">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span id="calLabel">-- --- ----</span>
         </button>
       </div>
+
       <div class="cal-popover" id="calPopover" role="dialog" aria-label="Pilih tanggal riwayat">
         <div id="calBody"></div>
-        <div class="cal-footer"><span>● Ada riwayat</span><button type="button" class="cal-today-link" id="calTodayBtn">Hari Ini</button></div>
+        <div class="cal-footer">
+          <span class="cal-legend">Ada riwayat</span>
+          <button type="button" class="cal-today-link" id="calTodayBtn">Hari Ini</button>
+        </div>
       </div>
+
       <div class="hero-grid">
         <div class="gauge">
-          <svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="64" stroke="var(--line)" stroke-width="9"/><circle id="ring" cx="80" cy="80" r="64"/></svg>
-          <div class="gauge-center"><small>A(8) m/s²</small><strong id="heroA8">0.00</strong></div>
+          <svg viewBox="0 0 160 160" aria-hidden="true">
+            <circle cx="80" cy="80" r="64" stroke="var(--line)" stroke-width="9"/>
+            <circle id="ring" cx="80" cy="80" r="64"/>
+          </svg>
+          <div class="gauge-center">
+            <small>A(8) m/s²</small>
+            <strong id="heroA8">0.00</strong>
+          </div>
         </div>
         <div class="stats">
           <div class="stat-row"><span>Dosis harian</span><strong id="doseVal">0.0%</strong></div>
@@ -162,26 +375,28 @@ footer{text-align:center;font-size:10.5px;color:var(--muted)}
 
   <div class="col">
     <nav class="tabs" role="tablist">
-      <button class="tab" role="tab" aria-selected="true" onclick="renderPeriod('harian')">Harian</button>
-      <button class="tab" role="tab" aria-selected="false" onclick="renderPeriod('mingguan')">Mingguan</button>
-      <button class="tab" role="tab" aria-selected="false" onclick="renderPeriod('bulanan')">Bulanan</button>
+      <div class="tab-glider" id="tabGlider" aria-hidden="true"></div>
+      <button class="tab" role="tab" data-index="0" aria-selected="true" onclick="switchPeriod('harian', 0)">Harian</button>
+      <button class="tab" role="tab" data-index="1" aria-selected="false" onclick="switchPeriod('mingguan', 1)">Mingguan</button>
+      <button class="tab" role="tab" data-index="2" aria-selected="false" onclick="switchPeriod('bulanan', 2)">Bulanan</button>
     </nav>
 
-    <section class="card">
+    <section class="card panel-transition" id="chartCard">
       <div class="head">
         <h2 id="chartTitle"></h2>
         <div class="head-right">
-          <button type="button" class="nab-switch" id="nabToggle" role="switch" aria-checked="true" onclick="setNab(!showNab)">
-            <span class="nab-track"><span class="nab-thumb"></span></span><span>NAB</span>
-          </button>
+          <label class="nab-toggle" id="nabToggleWrap" title="Tampilkan atau sembunyikan garis batas NAB 5.0 m/s²">
+            <span>NAB 5.0</span>
+            <input type="checkbox" id="nabSwitchInput" checked onchange="toggleNabLine(this.checked)">
+            <span class="nab-switch" aria-hidden="true"></span>
+          </label>
           <span class="meta" id="chartUnit"></span>
         </div>
       </div>
       <div class="chart-wrap" id="chartBars"></div>
-      <div class="chart-note" id="chartNote"></div>
     </section>
 
-    <section class="card">
+    <section class="card panel-transition" id="logCard">
       <div class="head"><h2 id="logTitle"></h2><span class="meta">Hanya Sesi Terpapar</span></div>
       <div id="logList"></div>
     </section>
@@ -200,157 +415,262 @@ const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const num = k => Math.max(0, parseFloat(q.get(k)) || 0);
 
-const ANOMALY_MAX = 30.0, ANOMALY_JUMP = 18.0, STORAGE_KEY = 'griptera_history_v1';
-const MONTH_NAMES_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const MONTH_SHORT_ID = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-const WEEKDAYS_ID = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+const ANOMALY_MAX = 30.0;
+const ANOMALY_JUMP = 18.0;
+const STORAGE_KEY = 'griptera_history_v1';
+
+const MONTH_NAMES_ID = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+];
+const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const WEEKDAYS_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
 const now = new Date();
 const pad = n => String(n).padStart(2, '0');
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const toDateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const parseDateKey = key => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
+const parseDateKey = key => {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
 const isSameDay = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const addMonths = (d, n) => new Date(d.getFullYear(), d.getMonth() + n, 1);
-const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const formatIndoDate = d => d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-const fmtShort = d => `${d.getDate()} ${MONTH_SHORT_ID[d.getMonth()]}`;
 
 const today = startOfDay(now);
 const todayKey = toDateKey(today);
 const timeStr = hm(now);
 
-function loadHistoryStore() { try { const r = localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : {}; } catch (e) { return {}; } }
-function saveHistoryStore(s) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {} }
+function loadHistoryStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveHistoryStore(store) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch (e) {}
+}
 
 function parseActiveSessions(raw) {
   if (!raw || !raw.trim()) return [];
   const items = raw.split(',').map(part => {
-    const c = part.indexOf(':');
-    if (c === -1) return null;
-    const ahv = Math.max(0, parseFloat(part.slice(0, c)) || 0);
-    const rest = part.slice(c + 1).trim();
+    const firstColon = part.indexOf(':');
+    if (firstColon === -1) return null;
+    const ahv = Math.max(0, parseFloat(part.slice(0, firstColon)) || 0);
+    const rest = part.slice(firstColon + 1).trim();
     if (ahv <= 0.3 || !rest) return null;
-    const rm = rest.match(/^(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})$/);
-    if (rm) {
-      const sh = +rm[1], sm = +rm[2], eh = +rm[3], em = +rm[4];
+
+    const rangeMatch = rest.match(/^(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})$/);
+    if (rangeMatch) {
+      const sh = +rangeMatch[1], sm = +rangeMatch[2], eh = +rangeMatch[3], em = +rangeMatch[4];
       let mins = (eh * 60 + em) - (sh * 60 + sm);
       if (mins <= 0) mins += 1440;
-      const st = `${pad(sh)}:${pad(sm)}`, en = `${pad(eh)}:${pad(em)}`;
-      return { ahv, mins, gap: 0, start: st, end: en, range: `${st} - ${en} WIB`, explicit: true };
+      const startStr = `${pad(sh)}:${pad(sm)}`;
+      const endStr = `${pad(eh)}:${pad(em)}`;
+      return { ahv, mins, gap: 0, start: startStr, end: endStr, range: `${startStr} - ${endStr} WIB`, explicit: true };
     }
-    const p = rest.split(':');
-    const mins = Math.max(0, parseInt(p[0], 10) || 0);
-    const gap = Math.max(0, parseInt(p[1], 10) || 0);
+
+    const parts = rest.split(':');
+    const mins = Math.max(0, parseInt(parts[0], 10) || 0);
+    const gap = Math.max(0, parseInt(parts[1], 10) || 0);
     if (mins <= 0) return null;
     return { ahv, mins, gap, explicit: false };
   }).filter(Boolean);
 
-  const span = items.reduce((a, it) => a + it.mins + it.gap, 0);
-  let cursor = now.getTime() - span * 60000;
+  const totalSpanMins = items.reduce((acc, it) => acc + it.mins + it.gap, 0);
+  let cursor = now.getTime() - totalSpanMins * 60000;
+
   return items.map((it, idx) => {
-    let { start, end, range } = it;
+    let start = it.start, end = it.end, range = it.range;
     if (!it.explicit) {
-      start = hm(new Date(cursor)); end = hm(new Date(cursor + it.mins * 60000));
+      const sDate = new Date(cursor);
+      const eDate = new Date(cursor + it.mins * 60000);
+      start = hm(sDate);
+      end = hm(eDate);
       range = `${start} - ${end} WIB`;
       cursor += (it.mins + it.gap) * 60000;
     }
-    const prev = idx > 0 ? items[idx - 1].ahv : it.ahv;
-    const isAnomaly = it.ahv >= ANOMALY_MAX || (idx > 0 && Math.abs(it.ahv - prev) >= ANOMALY_JUMP);
+    const prevAhv = idx > 0 ? items[idx - 1].ahv : it.ahv;
+    const isAnomaly = it.ahv >= ANOMALY_MAX || (idx > 0 && Math.abs(it.ahv - prevAhv) >= ANOMALY_JUMP);
     return { ...it, idx: idx + 1, start, end, range, isAnomaly };
   });
 }
 
 const historyStore = loadHistoryStore();
+
 let initialSessions = parseActiveSessions(q.get('s') || '');
 const rawD = num('d');
 if (!initialSessions.length && rawD > 0) {
   const estAhv = +(rawD * 4).toFixed(2);
   const sDate = new Date(now.getTime() - 30 * 60000);
-  initialSessions = [{ idx: 1, ahv: estAhv, mins: 30, gap: 0, start: hm(sDate), end: timeStr, range: `${hm(sDate)} - ${timeStr} WIB`, isAnomaly: estAhv >= ANOMALY_MAX }];
+  initialSessions = [{
+    idx: 1, ahv: estAhv, mins: 30, gap: 0,
+    start: hm(sDate), end: timeStr, range: `${hm(sDate)} - ${timeStr} WIB`,
+    isAnomaly: estAhv >= ANOMALY_MAX
+  }];
 }
 
 const hasIncomingParams = q.has('s') || q.has('d') || q.has('p') || q.has('r');
 const targetParamDate = q.get('date') && /^\d{4}-\d{2}-\d{2}$/.test(q.get('date')) ? q.get('date') : todayKey;
 
 if (hasIncomingParams) {
-  const calcA8 = initialSessions.length ? Math.sqrt(initialSessions.reduce((a, s) => a + (s.ahv ** 2) * (s.mins / 60), 0) / 8) : 0;
+  const calcA8 = initialSessions.length
+    ? Math.sqrt(initialSessions.reduce((acc, s) => acc + (s.ahv ** 2) * (s.mins / 60), 0) / 8)
+    : 0;
   const a8 = q.has('d') ? rawD : +calcA8.toFixed(2);
   const dose = q.has('p') ? num('p') : (a8 ** 2 / 25) * 100;
   const rem = q.has('r') ? Math.max(0, parseInt(q.get('r'), 10) || 0) : 480;
-  historyStore[targetParamDate] = { sessions: initialSessions, a8, dose, rem, totalMins: initialSessions.reduce((a, s) => a + s.mins, 0), syncedAt: timeStr };
+  const mins = initialSessions.reduce((a, s) => a + s.mins, 0);
+  historyStore[targetParamDate] = {
+    sessions: initialSessions,
+    a8,
+    dose,
+    rem,
+    totalMins: mins,
+    syncedAt: timeStr
+  };
   saveHistoryStore(historyStore);
 }
 
-/* ─── State ─── */
+// State
 let selectedDateKey = targetParamDate;
 let displayedMonth = new Date(parseDateKey(selectedDateKey).getFullYear(), parseDateKey(selectedDateKey).getMonth(), 1);
-let calNavView = 'days', calDirection = 0;
+let calNavView = 'days';
+let calDirection = 0;
 let yearAnchor = displayedMonth.getFullYear();
 let currentPeriod = 'harian';
-let sessions = [], liveA8 = 0, liveDose = 0, liveRem = 480, totalMins = 0;
-let activeDateStr = formatIndoDate(today);
-let weekLabels = [], weekValues = [], monthLabels = [], monthValues = [];
-let showNab = (() => { try { return localStorage.getItem('griptera_nab') !== '0'; } catch (e) { return true; } })();
-let chartToken = 0;
+let showNabLine = true; // Revisi #2: State tombol ON/OFF garis NAB mingguan & bulanan
 
-// Hijau < 2.5 | Kuning (waspada) 2.5–4.99 | Merah (di atas NAB) >= 5.0
+// Active dashboard state
+let sessions = [];
+let liveA8 = 0;
+let liveDose = 0;
+let liveRem = 480;
+let totalMins = 0;
+let activeDateStr = formatIndoDate(today);
+let weekLabels = [];
+let weekValues = [];
+let weekDates = [];
+let monthLabels = [];
+let monthValues = [];
+
+// Revisi #3: Merah (>= 5.0 melebihi/batas NAB), Kuning (2.5 - 4.99 waspada), Hijau (< 2.5 aman)
 const ink = v => v >= 5.0 ? 'var(--danger)' : v >= 2.5 ? 'var(--warn)' : v > 0 ? 'var(--safe)' : 'var(--muted)';
 
 function sessionTagText(s) {
   if (s.isAnomaly) return `Anomali lonjakan (${s.ahv.toFixed(1)} m/s²)`;
-  if (s.ahv > 5.0) return `Paparan tinggi (+${(s.ahv - 5.0).toFixed(2)} di atas 5.0)`;
-  if (s.ahv === 5.0) return 'Paparan tinggi (batas NAB 5.0)';
-  if (s.ahv >= 2.5) return 'Intensitas sedang';
+  if (s.ahv > 5.0) return `Melebihi NAB (+${(s.ahv - 5.0).toFixed(2)} di atas 5.0)`;
+  if (s.ahv === 5.0) return 'Batas NAB (5.0 m/s²)';
+  if (s.ahv >= 2.5) return 'Waspada (intensitas sedang)';
   if (s.ahv > 0) return 'Aman (intensitas rendah)';
   return 'Standby';
 }
+
 function excelStatusText(s) {
   if (s.isAnomaly) return 'ANOMALI LONJAKAN';
-  if (s.ahv >= 5.0) return 'PAPARAN TINGGI';
-  if (s.ahv >= 2.5) return 'INTENSITAS SEDANG';
-  if (s.ahv > 0) return 'AMAN (RENDAH)';
+  if (s.ahv >= 5.0) return 'MELEBIHI NAB (MERAH)';
+  if (s.ahv >= 2.5) return 'WASPADA (KUNING)';
+  if (s.ahv > 0) return 'AMAN (HIJAU)';
   return 'STANDBY';
 }
 
+// Revisi #4: Hanya tampilkan Hari ke-1 saat mulai hari pertama, dan bertambah H2..H7 sesuai hari berjalan
 function buildPeriodArrays(baseKey) {
-  const base = parseDateKey(baseKey);
-  const wLabels = [], wValues = [], mLabels = [], mValues = [];
-  for (let i = 0; i < 7; i++) {
-    const rec = historyStore[toDateKey(addDays(base, i))];
-    wLabels.push(`H${i + 1}`); wValues.push(rec ? rec.a8 : 0);
-  }
-  for (let w = 0; w < 4; w++) {
-    let sum = 0, n = 0;
-    for (let d = 0; d < 7; d++) {
-      const rec = historyStore[toDateKey(addDays(base, w * 7 + d))];
-      if (rec && rec.a8 > 0) { sum += rec.a8; n++; }
+  const baseDate = parseDateKey(baseKey);
+  const wLabels = [];
+  const wValues = [];
+  const wDates = [];
+
+  // Tentukan jumlah hari berjalan sejak baseDate hingga maksimal 7 hari (atau hingga tanggal hari ini / riwayat terakhir)
+  let activeDaysCount = 1;
+  for (let i = 1; i < 7; i++) {
+    const d = new Date(baseDate);
+    d.setDate(baseDate.getDate() + i);
+    const dKey = toDateKey(d);
+    if (d <= today || historyStore[dKey]) {
+      activeDaysCount = i + 1;
     }
-    mLabels.push(`M${w + 1}`); mValues.push(n ? +(sum / n).toFixed(2) : 0);
   }
-  return { wLabels, wValues, mLabels, mValues };
+
+  for (let i = 0; i < activeDaysCount; i++) {
+    const d = new Date(baseDate);
+    d.setDate(baseDate.getDate() + i);
+    const dKey = toDateKey(d);
+    const rec = historyStore[dKey];
+    wLabels.push(`Hari ${i + 1}`);
+    wValues.push(rec ? rec.a8 : 0);
+    wDates.push(formatIndoDate(d));
+  }
+
+  const mLabels = [];
+  const mValues = [];
+  for (let w = 0; w < 4; w++) {
+    let sum = 0, count = 0;
+    for (let dIdx = 0; dIdx < 7; dIdx++) {
+      const d = new Date(baseDate);
+      d.setDate(baseDate.getDate() + w * 7 + dIdx);
+      const rec = historyStore[toDateKey(d)];
+      if (rec && rec.a8 > 0) {
+        sum += rec.a8;
+        count++;
+      }
+    }
+    mLabels.push(`Minggu ${w + 1}`);
+    mValues.push(count > 0 ? +(sum / count).toFixed(2) : 0);
+  }
+  return { wLabels, wValues, wDates, mLabels, mValues };
 }
 
 function loadDateData(dateKey) {
   selectedDateKey = dateKey;
-  const sel = parseDateKey(dateKey);
-  displayedMonth = new Date(sel.getFullYear(), sel.getMonth(), 1);
-  activeDateStr = formatIndoDate(sel);
+  const selDate = parseDateKey(dateKey);
+  displayedMonth = new Date(selDate.getFullYear(), selDate.getMonth(), 1);
+  activeDateStr = formatIndoDate(selDate);
   const rec = historyStore[dateKey];
+
   if (rec) {
-    sessions = rec.sessions || []; liveA8 = rec.a8 || 0; liveDose = rec.dose || 0;
+    sessions = rec.sessions || [];
+    liveA8 = rec.a8 || 0;
+    liveDose = rec.dose || 0;
     liveRem = rec.rem !== undefined ? rec.rem : 480;
     totalMins = rec.totalMins || sessions.reduce((a, s) => a + s.mins, 0);
-  } else { sessions = []; liveA8 = 0; liveDose = 0; liveRem = 480; totalMins = 0; }
+  } else {
+    sessions = [];
+    liveA8 = 0;
+    liveDose = 0;
+    liveRem = 480;
+    totalMins = 0;
+  }
 
   $('calLabel').textContent = activeDateStr;
-  if (dateKey === todayKey) $('syncTime').textContent = `Sinkron ${rec && rec.syncedAt ? rec.syncedAt : timeStr} WIB`;
-  else if (rec) $('syncTime').textContent = `Riwayat · ${rec.syncedAt || 'Tersimpan'} WIB`;
-  else $('syncTime').textContent = 'Belum ada riwayat';
 
-  const p = buildPeriodArrays(dateKey);
-  weekLabels = p.wLabels; weekValues = p.wValues; monthLabels = p.mLabels; monthValues = p.mValues;
+  const pill = $('syncPill');
+  if (dateKey === todayKey) {
+    const syncClock = rec && rec.syncedAt ? rec.syncedAt : timeStr;
+    pill.classList.add('active');
+    $('syncTime').textContent = `Sinkron ${syncClock} WIB`;
+  } else if (rec) {
+    pill.classList.add('active');
+    $('syncTime').textContent = `Riwayat · ${rec.syncedAt || 'Tersimpan'} WIB`;
+  } else {
+    pill.classList.remove('active');
+    $('syncTime').textContent = 'Belum ada riwayat';
+  }
+
+  const periods = buildPeriodArrays(dateKey);
+  weekLabels = periods.wLabels;
+  weekValues = periods.wValues;
+  weekDates = periods.wDates;
+  monthLabels = periods.mLabels;
+  monthValues = periods.mValues;
+
   initHero();
   renderPeriod(currentPeriod);
   renderCalendar();
@@ -358,223 +678,525 @@ function loadDateData(dateKey) {
 
 function initHero() {
   const circ = 402.12;
-  const anom = sessions.filter(s => s.isAnomaly);
-  const isDanger = liveA8 >= 5.0 || anom.length > 0;
+  const anomalousSessions = sessions.filter(s => s.isAnomaly);
+  const isDanger = liveA8 >= 5.0 || anomalousSessions.length > 0;
   const isWarn = !isDanger && liveA8 >= 2.5;
+
   $('ring').style.stroke = isDanger ? 'var(--danger)' : isWarn ? 'var(--warn)' : 'var(--safe)';
   $('ring').style.strokeDashoffset = circ * (1 - Math.min(100, liveDose) / 100);
   $('ring').style.visibility = liveDose > 0 ? 'visible' : 'hidden';
+
   $('heroA8').textContent = liveA8.toFixed(2);
   $('doseVal').textContent = `${liveDose.toFixed(1)}%`;
   $('totalDurVal').textContent = `${totalMins} menit`;
 
-  const exA8 = +(liveA8 - 5.0).toFixed(2), exDose = +(liveDose - 100.0).toFixed(1);
-  if (exA8 > 0) {
+  const excessA8 = +(liveA8 - 5.0).toFixed(2);
+  const excessDose = +(liveDose - 100.0).toFixed(1);
+
+  if (excessA8 > 0) {
     $('remLabel').textContent = 'Kelebihan NAB';
-    $('remVal').textContent = `+${exA8.toFixed(2)} m/s² (+${exDose.toFixed(1)}%)`;
+    $('remVal').textContent = `+${excessA8.toFixed(2)} m/s² (+${excessDose.toFixed(1)}%)`;
     $('remVal').style.color = 'var(--danger)';
   } else {
     $('remLabel').textContent = 'Sisa kuota aman';
     $('remVal').textContent = liveA8 >= 5.0 ? '0 menit (stop)' : `${liveRem} menit`;
     $('remVal').style.color = 'var(--text)';
   }
+
   const box = $('anomalyBox');
-  if (anom.length) {
-    const peak = Math.max(...anom.map(s => s.ahv));
+  if (anomalousSessions.length > 0) {
+    const peak = Math.max(...anomalousSessions.map(s => s.ahv));
     box.textContent = `Peringatan lonjakan tidak wajar (${peak.toFixed(2)} m/s²): Getaran melebihi kewajaran alat kerja tangan. Periksa kemungkinan benturan sensor atau kerusakan mekanis mesin.`;
     box.classList.add('show');
-  } else { box.classList.remove('show'); box.textContent = ''; }
-}
-
-/* ─── Grafik ─── */
-function setNab(on) {
-  showNab = on;
-  try { localStorage.setItem('griptera_nab', on ? '1' : '0'); } catch (e) {}
-  $('nabToggle').setAttribute('aria-checked', String(on));
-  document.querySelectorAll('#chartBars .nab-line').forEach(el => el.classList.toggle('off', !(on && currentPeriod !== 'harian')));
-}
-
-function getSlots(period) {
-  const base = parseDateKey(selectedDateKey);
-  if (period === 'harian') {
-    const vals = new Array(24).fill(0);
-    sessions.forEach(s => {
-      const [h, m] = (s.start || '00:00').split(':').map(Number);
-      const sm = h * 60 + m, last = Math.floor((sm + Math.max(1, s.mins) - 1) / 60);
-      for (let hr = Math.floor(sm / 60); hr <= last; hr++) { const k = hr % 24; vals[k] = Math.max(vals[k], s.ahv); }
-    });
-    return { labels: vals.map((_, i) => pad(i)), values: vals, every: 6, note: '', unit: 'A(hv) m/s² per jam', title: 'Grafik Harian' };
-  }
-  if (period === 'mingguan') {
-    const items = [];
-    for (let i = 0; i < 7; i++) { const d = addDays(base, i); if (d <= today || historyStore[toDateKey(d)]) items.push(`H${i + 1} · ${fmtShort(d)}`); }
-    if (!items.length) items.push(`H1 · ${fmtShort(base)}`);
-    return { labels: weekLabels, values: weekValues, every: 1, note: items.join('  |  '), unit: 'A(8) m/s²', title: 'Grafik Mingguan' };
-  }
-  const items = [];
-  for (let w = 0; w < 4; w++) { const s = addDays(base, w * 7); if (s <= today) items.push(`M${w + 1} · ${fmtShort(s)} – ${fmtShort(addDays(base, w * 7 + 6))}`); }
-  if (!items.length) items.push(`M1 · ${fmtShort(base)} – ${fmtShort(addDays(base, 6))}`);
-  return { labels: monthLabels, values: monthValues, every: 1, note: items.join('  |  '), unit: 'Rata-rata A(8) m/s²', title: 'Grafik Bulanan' };
-}
-
-function buildChartSVG(slots, period) {
-  const W = 320, H = 150, L = 26, R = 6, T = 10, B = 22, pw = W - L - R, ph = H - T - B;
-  const yMax = Math.max(6, Math.ceil(Math.max(...slots.values, 0) / 2.5) * 2.5);
-  const y = v => T + ph * (1 - v / yMax);
-  const n = slots.values.length, step = pw / n, bw = Math.min(step * 0.62, 28);
-  const nabOn = showNab && period !== 'harian';
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${slots.title}">`;
-  for (let t = 0; t <= yMax + 0.001; t += 2.5) {
-    s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" style="stroke:var(--line)" stroke-width="1"/>`;
-    s += `<text x="${L - 5}" y="${y(t) + 3}" text-anchor="end">${t % 1 ? t.toFixed(1) : t}</text>`;
-  }
-  slots.values.forEach((v, i) => {
-    const cx = L + step * i + step / 2;
-    if (v > 0) {
-      const top = y(Math.min(v, yMax));
-      s += `<rect class="bar" x="${(cx - bw / 2).toFixed(2)}" y="${top.toFixed(2)}" width="${bw.toFixed(2)}" height="${(y(0) - top).toFixed(2)}" rx="3" style="fill:${ink(v)};--d:${i * (period === 'harian' ? 10 : 45)}ms"><title>${slots.labels[i]}: ${v.toFixed(2)} m/s²</title></rect>`;
-    }
-    if (i % slots.every === 0) s += `<text x="${cx.toFixed(2)}" y="${H - 7}" text-anchor="middle">${slots.labels[i]}</text>`;
-  });
-  [[2.5, 'var(--warn)'], [5.0, 'var(--danger)']].forEach(([v, c]) => {
-    s += `<line class="nab-line${nabOn ? '' : ' off'}" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke-dasharray="4 3" stroke-width="1.2" style="stroke:${c}"/>`;
-  });
-  return s + '</svg>';
-}
-
-function renderChart(period) {
-  const slots = getSlots(period), wrap = $('chartBars'), token = ++chartToken;
-  $('chartTitle').textContent = slots.title;
-  $('chartUnit').textContent = slots.unit;
-  $('nabToggle').classList.toggle('show', period !== 'harian');
-  $('nabToggle').setAttribute('aria-checked', String(showNab));
-  wrap.classList.add('swap');
-  setTimeout(() => {
-    if (token !== chartToken) return;
-    wrap.innerHTML = buildChartSVG(slots, period);
-    $('chartNote').textContent = slots.note;
-    requestAnimationFrame(() => wrap.classList.remove('swap'));
-  }, 140);
-}
-
-/* ─── Log sesi ─── */
-function logRow(title, big, small, color) {
-  return `<div class="row"><div class="row-title">${title}</div><div class="val"><strong>${big}</strong><span style="color:${color}">${small}</span></div></div>`;
-}
-function renderLog(period) {
-  const base = parseDateKey(selectedDateKey);
-  let html = '';
-  if (period === 'harian') {
-    $('logTitle').textContent = 'Log Sesi Harian';
-    html = sessions.map(s => logRow(`Sesi ${s.idx} · ${s.range}`, `${s.ahv.toFixed(2)} m/s²`, sessionTagText(s), s.isAnomaly ? 'var(--danger)' : ink(s.ahv))).join('');
-  } else if (period === 'mingguan') {
-    $('logTitle').textContent = 'Log Mingguan';
-    for (let i = 0; i < 7; i++) {
-      const d = addDays(base, i), rec = historyStore[toDateKey(d)];
-      if (rec && rec.a8 > 0) html += logRow(`H${i + 1} · ${fmtShort(d)}`, `${rec.a8.toFixed(2)} m/s²`, `${(rec.sessions || []).length} sesi`, ink(rec.a8));
-    }
   } else {
-    $('logTitle').textContent = 'Log Bulanan';
-    monthValues.forEach((v, w) => {
-      if (v > 0) html += logRow(`M${w + 1} · ${fmtShort(addDays(base, w * 7))} – ${fmtShort(addDays(base, w * 7 + 6))}`, `${v.toFixed(2)} m/s²`, 'rata-rata A(8)', ink(v));
-    });
+    box.classList.remove('show');
+    box.textContent = '';
   }
-  const list = $('logList');
-  list.classList.add('swap');
-  setTimeout(() => {
-    list.innerHTML = html || '<div class="empty">Belum ada sesi terpapar</div>';
-    requestAnimationFrame(() => list.classList.remove('swap'));
-  }, 140);
+}
+
+/* ─── Calendar Popover ─── */
+const calToggle = $('calToggle');
+const calPopover = $('calPopover');
+
+calToggle.addEventListener('click', () => {
+  const isOpen = calPopover.classList.toggle('open');
+  calToggle.setAttribute('aria-expanded', String(isOpen));
+  if (isOpen) {
+    calNavView = 'days';
+    renderCalendar();
+  }
+});
+
+$('calTodayBtn').addEventListener('click', () => {
+  calNavView = 'days';
+  loadDateData(todayKey);
+  calPopover.classList.remove('open');
+  calToggle.setAttribute('aria-expanded', 'false');
+});
+
+document.addEventListener('click', e => {
+  if (calPopover.classList.contains('open') && !calPopover.contains(e.target) && !calToggle.contains(e.target)) {
+    calPopover.classList.remove('open');
+    calToggle.setAttribute('aria-expanded', 'false');
+  }
+});
+
+function renderCalendar() {
+  const body = $('calBody');
+  const y = displayedMonth.getFullYear();
+  const m = displayedMonth.getMonth();
+  const animClass = calDirection > 0 ? 'anim-next' : calDirection < 0 ? 'anim-prev' : 'anim-fade';
+  calDirection = 0;
+
+  if (calNavView === 'months') {
+    body.innerHTML = `
+      <div class="cal-hdr">
+        <button type="button" class="cal-icon-btn" onclick="stepCalYear(-1)" aria-label="Tahun sebelumnya">‹</button>
+        <button type="button" class="cal-qbtn active" onclick="calNavView='years';yearAnchor=${y};renderCalendar()">${y}</button>
+        <button type="button" class="cal-icon-btn" onclick="stepCalYear(1)" aria-label="Tahun berikutnya">›</button>
+      </div>
+      <div class="cal-viewport ${animClass}">
+        <div class="cal-picker-grid">
+          ${MONTH_SHORT_ID.map((mn, idx) => `
+            <button type="button" class="cal-pick-btn ${idx === m ? 'active' : ''}" onclick="selectCalMonth(${idx})">${mn}</button>
+          `).join('')}
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (calNavView === 'years') {
+    const startY = Math.floor(yearAnchor / 12) * 12;
+    const years = Array.from({ length: 12 }, (_, i) => startY + i);
+    body.innerHTML = `
+      <div class="cal-decade-hdr">
+        <button type="button" class="cal-icon-btn" onclick="yearAnchor-=12;calDirection=-1;renderCalendar()" aria-label="Dekade sebelumnya">‹</button>
+        <span class="cal-decade-label">${startY} – ${startY + 11}</span>
+        <button type="button" class="cal-icon-btn" onclick="yearAnchor+=12;calDirection=1;renderCalendar()" aria-label="Dekade berikutnya">›</button>
+      </div>
+      <div class="cal-viewport ${animClass}">
+        <div class="cal-picker-grid">
+          ${years.map(yr => `
+            <button type="button" class="cal-pick-btn ${yr === y ? 'active' : ''}" onclick="selectCalYear(${yr})">${yr}</button>
+          `).join('')}
+        </div>
+      </div>`;
+    return;
+  }
+
+  const firstDay = new Date(y, m, 1);
+  const startOffset = firstDay.getDay();
+  const gridStart = new Date(y, m, 1 - startOffset);
+  const cells = [];
+
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(gridStart);
+    d.setDate(gridStart.getDate() + i);
+    const key = toDateKey(d);
+    const isOut = d.getMonth() !== m;
+    const isSel = key === selectedDateKey;
+    const isTod = isSameDay(d, today);
+    const hasRec = Boolean(historyStore[key]);
+    const isFuture = d > today && !hasRec;
+
+    const classes = [
+      'cal-day-btn',
+      isOut ? 'outside' : '',
+      isSel ? 'selected' : '',
+      isTod ? 'today' : '',
+      hasRec ? 'has-data' : ''
+    ].filter(Boolean).join(' ');
+
+    cells.push(`
+      <div class="cal-cell">
+        <button type="button" class="${classes}" ${isFuture ? 'disabled' : ''} onclick="pickCalDate('${key}')">
+          ${d.getDate()}
+        </button>
+      </div>`);
+  }
+
+  body.innerHTML = `
+    <div class="cal-hdr">
+      <button type="button" class="cal-icon-btn" onclick="stepCalMonth(-1)" aria-label="Bulan sebelumnya">‹</button>
+      <div class="cal-nav-group">
+        <button type="button" class="cal-qbtn" onclick="calNavView='months';renderCalendar()">${MONTH_NAMES_ID[m]}</button>
+        <span class="cal-sep">/</span>
+        <button type="button" class="cal-qbtn" onclick="calNavView='years';yearAnchor=${y};renderCalendar()">${y}</button>
+      </div>
+      <button type="button" class="cal-icon-btn" onclick="stepCalMonth(1)" aria-label="Bulan berikutnya">›</button>
+    </div>
+    <div class="cal-viewport ${animClass}">
+      <div class="cal-dow-row">${WEEKDAYS_ID.map(w => `<div class="cal-dow">${w}</div>`).join('')}</div>
+      <div class="cal-days-grid">${cells.join('')}</div>
+    </div>`;
+}
+
+function stepCalMonth(delta) {
+  calDirection = delta;
+  displayedMonth = addMonths(displayedMonth, delta);
+  renderCalendar();
+}
+function stepCalYear(delta) {
+  calDirection = delta;
+  displayedMonth = new Date(displayedMonth.getFullYear() + delta, displayedMonth.getMonth(), 1);
+  renderCalendar();
+}
+function selectCalMonth(mIdx) {
+  displayedMonth = new Date(displayedMonth.getFullYear(), mIdx, 1);
+  calNavView = 'days';
+  renderCalendar();
+}
+function selectCalYear(yr) {
+  displayedMonth = new Date(yr, displayedMonth.getMonth(), 1);
+  calNavView = 'months';
+  renderCalendar();
+}
+function pickCalDate(key) {
+  loadDateData(key);
+  calPopover.classList.remove('open');
+  calToggle.setAttribute('aria-expanded', 'false');
+}
+
+/* ─── Revisi #2: Toggle NAB Line (Mingguan & Bulanan) ─── */
+function toggleNabLine(checked) {
+  showNabLine = checked;
+  renderPeriod(currentPeriod);
+}
+
+/* ─── Revisi #6: Smooth Tab Switching ─── */
+let switchTimer = null;
+function switchPeriod(period, tabIndex) {
+  if (currentPeriod === period) return;
+  currentPeriod = period;
+
+  document.querySelectorAll('.tab').forEach((btn, idx) => {
+    btn.setAttribute('aria-selected', idx === tabIndex ? 'true' : 'false');
+  });
+
+  const glider = $('tabGlider');
+  if (glider) {
+    glider.style.transform = `translateX(calc(${tabIndex * 100}% + ${tabIndex * 3}px))`;
+  }
+
+  const chartCard = $('chartCard');
+  const logCard = $('logCard');
+  chartCard.classList.add('is-switching');
+  logCard.classList.add('is-switching');
+
+  clearTimeout(switchTimer);
+  switchTimer = setTimeout(() => {
+    renderPeriod(period);
+    requestAnimationFrame(() => {
+      chartCard.classList.remove('is-switching');
+      logCard.classList.remove('is-switching');
+    });
+  }, 150);
+}
+
+/* ─── Revisi #3, #4, #5: Grafik dengan Warna Zona Risiko, Sumbu X Konsisten, dan Label Dinamis ─── */
+function buildLineChartSVG(labels, values, opts = {}) {
+  const { showThreshold = false, thresholdVal = 5.0, unit = 'm/s²' } = opts;
+
+  if (!labels.length || !values.length) {
+    return `<div class="chart-empty">Belum ada data getaran terekam pada periode ini.</div>`;
+  }
+
+  // Dimensi & padding sumbu X konsisten di semua periode (Revisi #5)
+  const W = 440;
+  const H = 146;
+  const padL = 34;
+  const padR = 22;
+  const padT = 18;
+  const padB = 26;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const dataMax = Math.max(...values, showThreshold ? thresholdVal : 0, 5.5);
+  const yMax = Math.ceil(dataMax * 1.15 * 10) / 10;
+  const yMin = 0;
+
+  const yPos = v => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+  // Posisi X konsisten: jika hanya 1 titik (misal Hari ke-1), letakkan di awal plot (padL + 16)
+  // Jika > 1 titik, bagi merata sepanjang plotW dengan margin ujung konsisten
+  const xMargin = 16;
+  const innerW = plotW - xMargin * 2;
+  const xPos = idx => {
+    if (values.length === 1) return padL + xMargin;
+    return padL + xMargin + (idx / (values.length - 1)) * innerW;
+  };
+
+  // Hitung koordinat batas zona warna pada sumbu Y (Revisi #3)
+  // >= 5.0: Merah (--danger), 2.5 - 4.99: Kuning (--warn), < 2.5: Hijau (--safe)
+  const yDanger = Math.max(padT, Math.min(padT + plotH, yPos(5.0)));
+  const yWarn = Math.max(padT, Math.min(padT + plotH, yPos(2.5)));
+  const yBottom = padT + plotH;
+
+  const gradId = `zoneGrad_${Math.random().toString(36).slice(2, 8)}`;
+
+  // Grid horizontal Y (0, 2.5, 5.0, yMax)
+  const yTicks = [0, 2.5, 5.0];
+  if (yMax > 6.2) yTicks.push(+yMax.toFixed(1));
+
+  const gridLines = yTicks.map(tv => {
+    const yy = yPos(tv).toFixed(1);
+    return `
+      <line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 3"/>
+      <text x="${padL - 6}" y="${+yy + 3.5}" text-anchor="end" fill="var(--muted)" font-size="9.5" font-family="Poppins,sans-serif">${tv.toFixed(1)}</text>
+    `;
+  }).join('');
+
+  // Garis Batas NAB 5.0 m/s² (dikontrol tombol ON/OFF pada Mingguan & Bulanan)
+  let nabMarkup = '';
+  if (showThreshold && thresholdVal <= yMax) {
+    const yNab = yPos(thresholdVal).toFixed(1);
+    nabMarkup = `
+      <line x1="${padL}" y1="${yNab}" x2="${W - padR}" y2="${yNab}" stroke="var(--danger)" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <rect x="${W - padR - 54}" y="${+yNab - 13}" width="54" height="12" rx="3" fill="var(--danger)"/>
+      <text x="${W - padR - 27}" y="${+yNab - 4.5}" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="600" font-family="Poppins,sans-serif">NAB 5.0</text>
+    `;
+  }
+
+  // Koordinat titik data
+  const pts = values.map((v, i) => ({
+    x: xPos(i),
+    y: yPos(v),
+    v,
+    label: labels[i],
+    color: v >= 5.0 ? 'var(--danger)' : v >= 2.5 ? 'var(--warn)' : 'var(--safe)'
+  }));
+
+  // Polyline & Area fill menggunakan gradient berbasis userSpaceOnUse sesuai threshold Y
+  let pathMarkup = '';
+  if (pts.length > 1) {
+    const linePoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const areaPath = `M ${pts[0].x.toFixed(1)},${yBottom.toFixed(1)} ` +
+      pts.map(p => `L ${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') +
+      ` L ${pts[pts.length - 1].x.toFixed(1)},${yBottom.toFixed(1)} Z`;
+
+    pathMarkup = `
+      <path d="${areaPath}" fill="url(#${gradId})" opacity="0.16"/>
+      <polyline fill="none" stroke="url(#${gradId})" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${linePoints}"/>
+    `;
+  } else {
+    // Jika baru 1 titik (Hari ke-1), gambar garis batang vertikal tipis ke sumbu X agar terbaca jelas
+    const p = pts[0];
+    pathMarkup = `
+      <line x1="${p.x.toFixed(1)}" y1="${yBottom.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${p.color}" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+    `;
+  }
+
+  // Titik simpul & nilai di atas titik + Label Sumbu X konsisten
+  const nodesMarkup = pts.map(p => `
+    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--card)" stroke="${p.color}" stroke-width="2.4"/>
+    <text x="${p.x.toFixed(1)}" y="${Math.max(11, p.y - 8).toFixed(1)}" text-anchor="middle" fill="${p.color}" font-size="9.5" font-weight="600" font-family="Poppins,sans-serif">${p.v.toFixed(2)}</text>
+    <text x="${p.x.toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="var(--sub)" font-size="10" font-weight="500" font-family="Poppins,sans-serif">${p.label}</text>
+  `).join('');
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik paparan getaran (${unit})">
+      <defs>
+        <linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="0" y1="${padT}" x2="0" y2="${yBottom}">
+          <stop offset="0%" stop-color="var(--danger)"/>
+          <stop offset="${Math.max(0, Math.min(100, ((yDanger - padT) / plotH) * 100)).toFixed(1)}%" stop-color="var(--danger)"/>
+          <stop offset="${Math.max(0, Math.min(100, ((yDanger - padT) / plotH) * 100)).toFixed(1)}%" stop-color="var(--warn)"/>
+          <stop offset="${Math.max(0, Math.min(100, ((yWarn - padT) / plotH) * 100)).toFixed(1)}%" stop-color="var(--warn)"/>
+          <stop offset="${Math.max(0, Math.min(100, ((yWarn - padT) / plotH) * 100)).toFixed(1)}%" stop-color="var(--safe)"/>
+          <stop offset="100%" stop-color="var(--safe)"/>
+        </linearGradient>
+      </defs>
+      ${gridLines}
+      <line x1="${padL}" y1="${yBottom}" x2="${W - padR}" y2="${yBottom}" stroke="var(--line)" stroke-width="1.2"/>
+      ${nabMarkup}
+      ${pathMarkup}
+      ${nodesMarkup}
+    </svg>
+  `;
 }
 
 function renderPeriod(period) {
   currentPeriod = period;
-  const idx = ['harian', 'mingguan', 'bulanan'].indexOf(period);
-  document.querySelectorAll('.tab').forEach((t, i) => t.setAttribute('aria-selected', String(i === idx)));
-  renderChart(period);
-  renderLog(period);
-}
+  const nabWrap = $('nabToggleWrap');
+  const nabInput = $('nabSwitchInput');
+  nabInput.checked = showNabLine;
 
-/* ─── Kalender ─── */
-function renderCalendar() {
-  const body = $('calBody');
-  const anim = calDirection > 0 ? 'anim-next' : calDirection < 0 ? 'anim-prev' : 'anim-fade';
-  const sel = parseDateKey(selectedDateKey);
-  const hdr = (mid, prev, next) => `<div class="cal-hdr"><button class="cal-icon-btn" onclick="${prev}" aria-label="Sebelumnya">‹</button><div class="cal-nav-group">${mid}</div><button class="cal-icon-btn" onclick="${next}" aria-label="Berikutnya">›</button></div>`;
-  let h = '';
+  if (period === 'harian') {
+    nabWrap.classList.remove('visible');
+    $('chartTitle').textContent = `Profil Getaran · ${activeDateStr}`;
+    $('chartUnit').textContent = 'ahv (m/s²)';
+    $('logTitle').textContent = 'Catatan Sesi Harian';
 
-  if (calNavView === 'days') {
-    h += hdr(`<button class="cal-qbtn" onclick="calView('months')">${MONTH_NAMES_ID[displayedMonth.getMonth()]}</button><button class="cal-qbtn" onclick="calView('years')">${displayedMonth.getFullYear()}</button>`, 'calMove(-1)', 'calMove(1)');
-    h += `<div class="cal-dow-row">${WEEKDAYS_ID.map(d => `<div class="cal-dow">${d}</div>`).join('')}</div><div class="cal-days-grid ${anim}">`;
-    const first = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth(), 1);
-    for (let i = 0; i < 42; i++) {
-      const d = addDays(first, i - first.getDay()), key = toDateKey(d);
-      const cls = ['cal-day-btn', d.getMonth() !== displayedMonth.getMonth() ? 'outside' : '', isSameDay(d, today) ? 'today' : '', isSameDay(d, sel) ? 'selected' : ''].join(' ');
-      h += `<div class="cal-cell"><button class="${cls}" ${d > today ? 'disabled' : ''} onclick="calPick('${key}')">${d.getDate()}${historyStore[key] ? '<i class="cal-ev-dot"></i>' : ''}</button></div>`;
+    const labels = sessions.map(s => s.start);
+    const values = sessions.map(s => s.ahv);
+    $('chartBars').innerHTML = buildLineChartSVG(labels, values, {
+      showThreshold: true,
+      thresholdVal: 5.0,
+      unit: 'm/s²'
+    });
+
+    if (!sessions.length) {
+      $('logList').innerHTML = `<div class="meta" style="padding:8px 0">Tidak ada sesi paparan aktif pada tanggal ini.</div>`;
+    } else {
+      $('logList').innerHTML = sessions.map(s => `
+        <div class="row">
+          <div>
+            <div class="row-title">Sesi #${s.idx} · ${s.range}</div>
+            <div class="meta">Durasi ${s.mins} menit</div>
+          </div>
+          <div class="val">
+            <strong style="color:${ink(s.ahv)}">${s.ahv.toFixed(2)} m/s²</strong>
+            <span style="color:${ink(s.ahv)}">${sessionTagText(s)}</span>
+          </div>
+        </div>
+      `).join('');
     }
-    h += '</div>';
-  } else if (calNavView === 'months') {
-    h += hdr(`<button class="cal-qbtn active" onclick="calView('years')">${displayedMonth.getFullYear()}</button>`, 'calYear(-1)', 'calYear(1)');
-    h += `<div class="cal-picker-grid ${anim}">${MONTH_SHORT_ID.map((m, i) => `<button class="cal-pick-btn${i === displayedMonth.getMonth() ? ' active' : ''}" ${new Date(displayedMonth.getFullYear(), i, 1) > today ? 'disabled' : ''} onclick="calMonth(${i})">${m}</button>`).join('')}</div>`;
-  } else {
-    const start = Math.floor(yearAnchor / 12) * 12;
-    h += hdr(`<span class="meta">${start} – ${start + 11}</span>`, 'calDecade(-12)', 'calDecade(12)');
-    h += `<div class="cal-picker-grid ${anim}">${Array.from({ length: 12 }, (_, i) => start + i).map(y => `<button class="cal-pick-btn${y === displayedMonth.getFullYear() ? ' active' : ''}" ${y > today.getFullYear() ? 'disabled' : ''} onclick="calYearPick(${y})">${y}</button>`).join('')}</div>`;
+  } else if (period === 'mingguan') {
+    // Revisi #2: Tampilkan tombol ON/OFF NAB pada mingguan
+    nabWrap.classList.add('visible');
+    $('chartTitle').textContent = 'Tren Mingguan (A8)';
+    $('chartUnit').textContent = 'A(8) m/s²';
+    $('logTitle').textContent = 'Catatan Mingguan';
+
+    // Revisi #4: Hanya hari berjalan (Hari 1 jika baru hari pertama, dst.)
+    $('chartBars').innerHTML = buildLineChartSVG(weekLabels, weekValues, {
+      showThreshold: showNabLine,
+      thresholdVal: 5.0,
+      unit: 'm/s²'
+    });
+
+    $('logList').innerHTML = weekLabels.map((lbl, i) => {
+      const val = weekValues[i];
+      const status = val >= 5.0 ? 'Melebihi NAB' : val >= 2.5 ? 'Waspada' : val > 0 ? 'Aman' : 'Belum ada data';
+      return `
+        <div class="row">
+          <div>
+            <div class="row-title">${lbl} · ${weekDates[i]}</div>
+            <div class="meta">Akumulasi paparan harian</div>
+          </div>
+          <div class="val">
+            <strong style="color:${ink(val)}">${val.toFixed(2)} m/s²</strong>
+            <span style="color:${ink(val)}">${status}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } else if (period === 'bulanan') {
+    // Revisi #2: Tampilkan tombol ON/OFF NAB pada bulanan
+    nabWrap.classList.add('visible');
+    $('chartTitle').textContent = 'Tren Bulanan (Rata-rata A8)';
+    $('chartUnit').textContent = 'A(8) m/s²';
+    $('logTitle').textContent = 'Catatan Bulanan';
+
+    $('chartBars').innerHTML = buildLineChartSVG(monthLabels, monthValues, {
+      showThreshold: showNabLine,
+      thresholdVal: 5.0,
+      unit: 'm/s²'
+    });
+
+    $('logList').innerHTML = monthLabels.map((lbl, i) => {
+      const val = monthValues[i];
+      const status = val >= 5.0 ? 'Melebihi NAB' : val >= 2.5 ? 'Waspada' : val > 0 ? 'Aman' : 'Belum ada data';
+      return `
+        <div class="row">
+          <div>
+            <div class="row-title">${lbl}</div>
+            <div class="meta">Rata-rata A(8) mingguan</div>
+          </div>
+          <div class="val">
+            <strong style="color:${ink(val)}">${val.toFixed(2)} m/s²</strong>
+            <span style="color:${ink(val)}">${status}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
-  body.innerHTML = `<div class="cal-viewport">${h}</div>`;
-  calDirection = 0;
 }
-function calView(v) { calNavView = v; yearAnchor = displayedMonth.getFullYear(); calDirection = 0; renderCalendar(); }
-function calMove(n) { displayedMonth = addMonths(displayedMonth, n); calDirection = n; renderCalendar(); }
-function calYear(n) { displayedMonth = new Date(displayedMonth.getFullYear() + n, displayedMonth.getMonth(), 1); calDirection = n; renderCalendar(); }
-function calDecade(n) { yearAnchor += n; calDirection = n; renderCalendar(); }
-function calMonth(i) { displayedMonth = new Date(displayedMonth.getFullYear(), i, 1); calNavView = 'days'; calDirection = 0; renderCalendar(); }
-function calYearPick(y) { displayedMonth = new Date(y, displayedMonth.getMonth(), 1); calNavView = 'months'; calDirection = 0; renderCalendar(); }
-function calPick(key) { calNavView = 'days'; closeCal(); loadDateData(key); }
-function openCal() { $('calPopover').classList.add('open'); $('calToggle').setAttribute('aria-expanded', 'true'); }
-function closeCal() { $('calPopover').classList.remove('open'); $('calToggle').setAttribute('aria-expanded', 'false'); }
 
-$('calToggle').addEventListener('click', () => $('calPopover').classList.contains('open') ? closeCal() : openCal());
-$('calTodayBtn').addEventListener('click', () => { calNavView = 'days'; closeCal(); loadDateData(todayKey); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCal(); });
-
-/* ─── Ekspor Excel (.xlsx via JSZip) ─── */
-const xe = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-function sheetXML(rows) {
-  const col = i => String.fromCharCode(65 + i);
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.map((r, ri) => `<row r="${ri + 1}">${r.map((c, ci) => typeof c === 'number' ? `<c r="${col(ci)}${ri + 1}"><v>${c}</v></c>` : `<c r="${col(ci)}${ri + 1}" t="inlineStr"><is><t>${xe(c)}</t></is></c>`).join('')}</row>`).join('')}</sheetData></worksheet>`;
-}
+/* ─── Export Excel (.xlsx via JSZip) ─── */
 async function exportExcelWithCharts() {
   const btn = $('btnExport');
-  if (typeof JSZip === 'undefined') { alert('Library JSZip belum termuat. Periksa koneksi internet.'); return; }
-  btn.disabled = true; $('btnText').textContent = 'Menyiapkan...';
+  const btnText = $('btnText');
+  if (typeof JSZip === 'undefined') {
+    alert('Library JSZip belum termuat.');
+    return;
+  }
+  btn.disabled = true;
+  btnText.textContent = 'Menyiapkan File...';
+
   try {
-    const keys = Object.keys(historyStore).sort();
-    const summary = [['Tanggal', 'A(8) m/s²', 'Dosis (%)', 'Durasi (menit)', 'Sisa kuota (menit)', 'Jumlah sesi']];
-    const detail = [['Tanggal', 'Sesi', 'Mulai', 'Selesai', 'A(hv) m/s²', 'Durasi (menit)', 'Status']];
-    keys.forEach(k => {
-      const r = historyStore[k];
-      summary.push([k, +(r.a8 || 0).toFixed(2), +(r.dose || 0).toFixed(1), r.totalMins || 0, r.rem ?? 480, (r.sessions || []).length]);
-      (r.sessions || []).forEach(s => detail.push([k, s.idx, s.start || '', s.end || '', s.ahv, s.mins, excelStatusText(s)]));
-    });
     const zip = new JSZip();
-    zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>');
-    zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
-    zip.file('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Ringkasan" sheetId="1" r:id="rId1"/><sheet name="Detail Sesi" sheetId="2" r:id="rId2"/></sheets></workbook>');
-    zip.file('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>');
-    zip.file('xl/worksheets/sheet1.xml', sheetXML(summary));
-    zip.file('xl/worksheets/sheet2.xml', sheetXML(detail));
+    const rows = [
+      ['LAPORAN DOSIMETER HAVS - GRIPTERA'],
+      ['Tanggal', activeDateStr, 'A(8) Harian (m/s2)', liveA8.toFixed(2), 'Dosis (%)', liveDose.toFixed(1)],
+      [],
+      ['Sesi', 'Waktu', 'Durasi (Menit)', 'ahv (m/s2)', 'Status K3']
+    ];
+
+    if (sessions.length) {
+      sessions.forEach(s => {
+        rows.push([`Sesi #${s.idx}`, s.range, s.mins, s.ahv.toFixed(2), excelStatusText(s)]);
+      });
+    } else {
+      rows.push(['-', '-', 0, '0.00', 'TIDAK ADA PAPARAN']);
+    }
+
+    const escXml = v => String(v).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+    const colName = n => {
+      let s = '';
+      while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; }
+      return s;
+    };
+
+    const sheetRowsXml = rows.map((r, rIdx) => {
+      const cells = r.map((val, cIdx) => {
+        const ref = `${colName(cIdx)}${rIdx + 1}`;
+        return `<c r="${ref}" t="inlineStr"><is><t>${escXml(val)}</t></is></c>`;
+      }).join('');
+      return `<row r="${rIdx + 1}">${cells}</row>`;
+    }).join('');
+
+    zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>`);
+
+    zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`);
+
+    zip.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+</Relationships>`);
+
+    zip.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Audit HAVS" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`);
+
+    zip.file('xl/worksheets/sheet1.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>${sheetRowsXml}</sheetData>
+</worksheet>`);
+
     const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `GRIPTERA_${todayKey}.xlsx`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  } catch (e) { alert('Gagal membuat file: ' + e.message); }
-  btn.disabled = false; $('btnText').textContent = 'Unduh Data';
+    a.href = url;
+    a.download = `GRIPTERA_Audit_HAVS_${selectedDateKey}.xlsx`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } finally {
+    btn.disabled = false;
+    btnText.textContent = 'Unduh Data';
+  }
 }
 
-/* ─── Mulai ─── */
+// Inisialisasi awal
 loadDateData(selectedDateKey);
 </script>
 </body>
