@@ -40,78 +40,146 @@ header{
 }
 h2{font-size:13px;font-weight:600;line-height:1.3}
 .meta{font-size:11px;color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
 
-/* Hero Top Status & Calendar Picker */
+/* Hero Top & Calendar Trigger */
 .hero-top{
   display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
   padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--line);
 }
-.cal-btn{
+.cal-trigger{
   display:inline-flex;align-items:center;gap:6px;
   background:var(--raise);color:var(--text);
-  border:1px solid var(--line);border-radius:8px;
-  padding:5px 9px;font:500 11px/1 'Poppins',sans-serif;
+  border:1px solid var(--line);border-radius:9px;
+  padding:5px 10px;font:500 11px/1 'Poppins',sans-serif;
   cursor:pointer;transition:border-color .15s,background .15s;
 }
-.cal-btn:hover{border-color:var(--accent)}
-.cal-btn svg{color:var(--accent);flex-shrink:0}
+.cal-trigger:hover{border-color:var(--accent)}
+.cal-trigger[aria-expanded="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--raise))}
+.cal-trigger svg{color:var(--accent);flex-shrink:0}
 
+/* Upgraded Calendar Popover (Quick-Nav, Tooltip, Slide Motion, Circular Cells) */
 .cal-popover{
-  display:none;margin-bottom:12px;padding:11px;
-  background:var(--raise);border:1px solid var(--line);border-radius:11px;
+  display:none;width:100%;max-width:300px;margin:0 auto 12px;padding:12px;
+  background:var(--bg);border:1px solid var(--line);border-radius:14px;
+  user-select:none;
 }
-.cal-popover.open{display:block}
-.cal-head{
-  display:flex;justify-content:space-between;align-items:center;gap:6px;
+.cal-popover.open{display:block;animation:calFade .16s cubic-bezier(.23,1,.32,1)}
+.cal-hdr{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;
   margin-bottom:8px;
 }
-.cal-month{font-size:12px;font-weight:600;color:var(--text)}
-.cal-nav{display:flex;gap:4px}
-.cal-nav button{
-  width:26px;height:26px;display:grid;place-items:center;
-  background:var(--card);color:var(--text);
-  border:1px solid var(--line);border-radius:7px;
-  font:600 12px/1 'Poppins',sans-serif;cursor:pointer;
+.cal-icon-btn{
+  display:flex;align-items:center;justify-content:center;
+  width:28px;height:28px;flex-shrink:0;
+  background:none;border:0;border-radius:9px;color:var(--muted);
+  cursor:pointer;transition:background .15s,color .15s;
 }
-.cal-nav button:hover{border-color:var(--accent)}
-.cal-grid{
-  display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;
+.cal-icon-btn:hover{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}
+.cal-nav-group{display:flex;align-items:center;gap:2px}
+
+/* CSS-only Quick-Nav Tooltip */
+.tip-wrap{position:relative;display:inline-flex}
+.tip-box{
+  pointer-events:none;position:absolute;left:50%;top:100%;z-index:20;
+  margin-top:6px;transform:translateX(-50%) scale(.95);
+  white-space:nowrap;border-radius:7px;
+  background:var(--text);color:var(--bg);
+  padding:3px 7px;font-size:10px;font-weight:500;line-height:1.2;
+  opacity:0;transition:opacity .15s cubic-bezier(.23,1,.32,1),transform .15s cubic-bezier(.23,1,.32,1);
 }
+.tip-wrap:hover .tip-box{opacity:1;transform:translateX(-50%) scale(1);transition-delay:.28s}
+.tip-wrap:active .tip-box{opacity:0!important;transition-delay:0s!important;transition-duration:0s!important}
+
+.cal-qbtn{
+  background:none;border:0;border-radius:8px;
+  padding:4px 6px;font:600 12.5px/1.2 'Poppins',sans-serif;letter-spacing:-.01em;
+  color:var(--text);cursor:pointer;transition:background .15s,color .15s;
+}
+.cal-qbtn:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.cal-qbtn.active{background:color-mix(in srgb,var(--text) 9%,transparent)}
+.cal-sep{
+  background:none;border:0;border-radius:6px;
+  padding:4px 2px;font:500 12px/1.2 'Poppins',sans-serif;
+  color:color-mix(in srgb,var(--muted) 45%,transparent);
+  cursor:pointer;transition:color .15s;
+}
+.cal-sep:hover{color:var(--muted)}
+
+.cal-viewport{position:relative;overflow:hidden}
+@keyframes calSlideNext{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes calSlidePrev{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes calFade{from{opacity:0}to{opacity:1}}
+.anim-next{animation:calSlideNext .18s cubic-bezier(.23,1,.32,1)}
+.anim-prev{animation:calSlidePrev .18s cubic-bezier(.23,1,.32,1)}
+.anim-fade{animation:calFade .15s cubic-bezier(.23,1,.32,1)}
+@media (prefers-reduced-motion:reduce){
+  .cal-popover.open,.anim-next,.anim-prev,.anim-fade{animation:calFade .1s linear}
+}
+
+.cal-dow-row{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px}
 .cal-dow{
-  font-size:10px;font-weight:600;color:var(--muted);padding:3px 0;
+  display:flex;height:26px;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:500;color:var(--muted);
 }
-.cal-day{
-  position:relative;height:30px;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  background:var(--card);color:var(--text);
-  border:1px solid transparent;border-radius:7px;
-  font:500 11px/1 'Poppins',sans-serif;cursor:pointer;
+.cal-days-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.cal-cell{display:flex;height:32px;align-items:center;justify-content:center}
+.cal-day-btn{
+  position:relative;z-index:1;
+  display:flex;width:32px;height:32px;align-items:center;justify-content:center;
+  border-radius:9999px;border:1px solid transparent;background:none;
+  font:500 12px/1 'Poppins',sans-serif;color:var(--text);
+  cursor:pointer;transition:background .15s,color .15s,border-color .15s;
 }
-.cal-day:hover:not(:disabled){border-color:var(--accent)}
-.cal-day.is-today{border-color:var(--accent)}
-.cal-day.is-selected{
-  background:var(--accent);color:#09090b;font-weight:700;border-color:var(--accent);
+.cal-day-btn.outside{color:color-mix(in srgb,var(--muted) 45%,transparent)}
+.cal-day-btn:not(.selected):not(:disabled):hover{
+  background:color-mix(in srgb,var(--text) 6%,transparent);
 }
-.cal-day.is-other{opacity:.38}
-.cal-day:disabled{opacity:.28;cursor:not-allowed}
-.cal-dot{
-  width:4px;height:4px;border-radius:50%;
-  background:var(--accent);margin-top:2px;
+.cal-day-btn.today:not(.selected){
+  border-color:var(--line);font-weight:700;
 }
-.cal-day.is-selected .cal-dot{background:#09090b}
-.cal-foot{
+.cal-day-btn.selected{
+  background:var(--accent);color:#09090b;font-weight:700;
+}
+.cal-day-btn:disabled{
+  pointer-events:none;color:var(--muted);opacity:.28;
+}
+.cal-ev-dot{
+  position:absolute;bottom:3px;width:4px;height:4px;
+  border-radius:9999px;background:var(--accent);
+}
+.cal-day-btn.selected .cal-ev-dot{background:#09090b}
+
+/* Month & Year Picker Grids */
+.cal-picker-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 0;
+}
+.cal-pick-btn{
+  display:flex;height:38px;align-items:center;justify-content:center;
+  border:0;border-radius:9px;background:none;
+  font:500 12.5px/1 'Poppins',sans-serif;color:var(--text);
+  cursor:pointer;transition:background .15s,color .15s;
+}
+.cal-pick-btn:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.cal-pick-btn.active{background:var(--accent);color:#09090b;font-weight:600}
+.cal-decade-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2px;margin-bottom:4px;
+}
+.cal-decade-label{font-size:11px;font-weight:500;color:var(--muted)}
+
+.cal-footer{
   display:flex;justify-content:space-between;align-items:center;gap:8px;
   margin-top:8px;padding-top:8px;border-top:1px solid var(--line);
   font-size:10.5px;color:var(--muted);
 }
 .cal-legend{display:inline-flex;align-items:center;gap:5px}
-.cal-legend span{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
-.cal-today-btn{
+.cal-legend i{width:5px;height:5px;border-radius:50%;background:var(--accent);display:inline-block}
+.cal-today-link{
   background:none;border:0;color:var(--accent);
   font:600 11px/1 'Poppins',sans-serif;cursor:pointer;padding:2px 4px;
 }
-.cal-today-btn:hover{text-decoration:underline}
+.cal-today-link:hover{text-decoration:underline}
 
 /* Compact Hero */
 .hero-grid{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center}
@@ -219,24 +287,17 @@ footer{text-align:center;font-size:10.5px;color:var(--muted)}
     <section class="card">
       <div class="hero-top">
         <div class="meta" id="syncTime">Memuat waktu sinkron</div>
-        <button type="button" class="cal-btn" id="calToggle" aria-expanded="false" aria-controls="calPopover">
+        <button type="button" class="cal-trigger" id="calToggle" aria-expanded="false" aria-controls="calPopover">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <span id="calLabel">Hari Ini</span>
         </button>
       </div>
 
       <div class="cal-popover" id="calPopover" role="dialog" aria-label="Pilih tanggal riwayat">
-        <div class="cal-head">
-          <span class="cal-month" id="calMonthTitle">Desember 2026</span>
-          <div class="cal-nav">
-            <button type="button" id="calPrev" aria-label="Bulan sebelumnya">&lsaquo;</button>
-            <button type="button" id="calNext" aria-label="Bulan berikutnya">&rsaquo;</button>
-          </div>
-        </div>
-        <div class="cal-grid" id="calGrid"></div>
-        <div class="cal-foot">
-          <span class="cal-legend"><span></span>Ada riwayat</span>
-          <button type="button" class="cal-today-btn" id="calTodayBtn">Hari Ini</button>
+        <div id="calBody"></div>
+        <div class="cal-footer">
+          <span class="cal-legend"><i></i>Ada riwayat</span>
+          <button type="button" class="cal-today-link" id="calTodayBtn">Hari Ini</button>
         </div>
       </div>
 
@@ -296,17 +357,29 @@ const ANOMALY_MAX = 30.0;
 const ANOMALY_JUMP = 18.0;
 const STORAGE_KEY = 'griptera_history_v1';
 
+const MONTH_NAMES_ID = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+];
+const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const WEEKDAYS_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
 const now = new Date();
 const pad = n => String(n).padStart(2, '0');
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const toDateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const parseDateKey = key => {
   const [y, m, d] = key.split('-').map(Number);
   return new Date(y, m - 1, d);
 };
+const isSameDay = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const isSameMonth = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+const addMonths = (d, n) => new Date(d.getFullYear(), d.getMonth() + n, 1);
 const formatIndoDate = d => d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
 
-const todayKey = toDateKey(now);
+const today = startOfDay(now);
+const todayKey = toDateKey(today);
 const timeStr = hm(now);
 
 function loadHistoryStore() {
@@ -405,18 +478,22 @@ if (hasIncomingParams) {
   saveHistoryStore(historyStore);
 }
 
+// Calendar State (matching React Calendar architecture)
 let selectedDateKey = targetParamDate;
-let calViewYear = parseDateKey(selectedDateKey).getFullYear();
-let calViewMonth = parseDateKey(selectedDateKey).getMonth();
+let displayedMonth = new Date(parseDateKey(selectedDateKey).getFullYear(), parseDateKey(selectedDateKey).getMonth(), 1);
+let calNavView = 'days'; // 'days' | 'months' | 'years'
+let calDirection = 0; // -1 | 0 | 1
+let yearAnchor = displayedMonth.getFullYear();
+let pendingFocusKey = null;
 let currentPeriod = 'harian';
 
-// Active state for currently selected date
+// Active dashboard state
 let sessions = [];
 let liveA8 = 0;
 let liveDose = 0;
 let liveRem = 480;
 let totalMins = 0;
-let activeDateStr = formatIndoDate(now);
+let activeDateStr = formatIndoDate(today);
 let weekLabels = [];
 let weekValues = [];
 let monthLabels = [];
@@ -447,8 +524,7 @@ function buildPeriodArrays(baseKey) {
   for (let i = 0; i < 7; i++) {
     const d = new Date(baseDate);
     d.setDate(baseDate.getDate() + i);
-    const k = toDateKey(d);
-    const rec = historyStore[k];
+    const rec = historyStore[toDateKey(d)];
     wLabels.push(`H${i + 1}`);
     wValues.push(rec ? rec.a8 : 0);
   }
@@ -456,19 +532,18 @@ function buildPeriodArrays(baseKey) {
   const mLabels = [];
   const mValues = [];
   for (let w = 0; w < 4; w++) {
-    let maxOrAvg = 0;
-    let count = 0;
+    let sum = 0, count = 0;
     for (let dIdx = 0; dIdx < 7; dIdx++) {
       const d = new Date(baseDate);
       d.setDate(baseDate.getDate() + w * 7 + dIdx);
       const rec = historyStore[toDateKey(d)];
       if (rec && rec.a8 > 0) {
-        maxOrAvg += rec.a8;
+        sum += rec.a8;
         count++;
       }
     }
     mLabels.push(`M${w + 1}`);
-    mValues.push(count > 0 ? +(maxOrAvg / count).toFixed(2) : 0);
+    mValues.push(count > 0 ? +(sum / count).toFixed(2) : 0);
   }
   return { wLabels, wValues, mLabels, mValues };
 }
@@ -476,6 +551,7 @@ function buildPeriodArrays(baseKey) {
 function loadDateData(dateKey) {
   selectedDateKey = dateKey;
   const selDate = parseDateKey(dateKey);
+  displayedMonth = new Date(selDate.getFullYear(), selDate.getMonth(), 1);
   activeDateStr = formatIndoDate(selDate);
   const rec = historyStore[dateKey];
 
@@ -496,7 +572,7 @@ function loadDateData(dateKey) {
   if (dateKey === todayKey) {
     const syncClock = rec && rec.syncedAt ? rec.syncedAt : timeStr;
     $('syncTime').textContent = `${activeDateStr} · Sinkron ${syncClock} WIB`;
-    $('calLabel').textContent = `Hari Ini`;
+    $('calLabel').textContent = 'Hari Ini';
   } else {
     $('syncTime').textContent = rec
       ? `${activeDateStr} · Riwayat (${rec.syncedAt || 'Tersimpan'})`
@@ -550,49 +626,142 @@ function initHero() {
   }
 }
 
+/* ─── Calendar Builder (Ported from React Calendar Component) ─── */
+function buildMonthGrid(monthDate) {
+  const firstOfMonth = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1);
+  const leading = firstOfMonth.getDay(); // 0 = Minggu
+  const gridStart = new Date(firstOfMonth);
+  gridStart.setDate(gridStart.getDate() - leading);
+
+  return Array.from({ length: 42 }, (_, i) => {
+    const d = new Date(gridStart);
+    d.setDate(gridStart.getDate() + i);
+    return d;
+  });
+}
+
 function renderCalendar() {
-  const monthDate = new Date(calViewYear, calViewMonth, 1);
-  $('calMonthTitle').textContent = monthDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  const mIdx = displayedMonth.getMonth();
+  const yr = displayedMonth.getFullYear();
+  const selObj = parseDateKey(selectedDateKey);
 
-  const dows = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-  let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+  // Roving focus target: selected date if in month, else today if in month, else 1st
+  let focusTarget = new Date(yr, mIdx, 1);
+  if (isSameMonth(selObj, displayedMonth)) focusTarget = selObj;
+  else if (isSameMonth(today, displayedMonth)) focusTarget = today;
 
-  const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
-  const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-  const prevMonthDays = new Date(calViewYear, calViewMonth, 0).getDate();
+  const animClass = calNavView !== 'days'
+    ? 'anim-fade'
+    : calDirection > 0 ? 'anim-next' : calDirection < 0 ? 'anim-prev' : '';
+  calDirection = 0;
 
-  for (let i = firstDay - 1; i >= 0; i--) {
-    const dayNum = prevMonthDays - i;
-    html += `<button type="button" class="cal-day is-other" disabled>${dayNum}</button>`;
+  const chevLeft = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`;
+  const chevRight = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+
+  const headerHtml = `
+    <div class="cal-hdr">
+      <button type="button" class="cal-icon-btn" data-cal-action="prev-month" aria-label="Bulan sebelumnya">${chevLeft}</button>
+      <div class="cal-nav-group">
+        <span class="tip-wrap">
+          <button type="button" class="cal-qbtn ${calNavView === 'months' ? 'active' : ''}" data-cal-action="view-months" aria-label="Pilih bulan">${MONTH_NAMES_ID[mIdx]}</button>
+          <span class="tip-box" role="tooltip">Pilih bulan</span>
+        </span>
+        <span class="tip-wrap">
+          <button type="button" class="cal-sep" data-cal-action="toggle-picker" aria-label="Navigasi cepat">|</button>
+          <span class="tip-box" role="tooltip">${calNavView === 'months' ? 'Pilih tahun' : 'Navigasi cepat'}</span>
+        </span>
+        <span class="tip-wrap">
+          <button type="button" class="cal-qbtn ${calNavView === 'years' ? 'active' : ''}" data-cal-action="view-years" aria-label="Pilih tahun">${yr}</button>
+          <span class="tip-box" role="tooltip">Pilih tahun</span>
+        </span>
+      </div>
+      <button type="button" class="cal-icon-btn" data-cal-action="next-month" aria-label="Bulan berikutnya">${chevRight}</button>
+    </div>
+  `;
+
+  let bodyHtml = '';
+
+  if (calNavView === 'days') {
+    const grid = buildMonthGrid(displayedMonth);
+    const dowHtml = WEEKDAYS_ID.map(d => `<div class="cal-dow">${d}</div>`).join('');
+    const cellsHtml = grid.map(date => {
+      const key = toDateKey(date);
+      const outside = !isSameMonth(date, displayedMonth);
+      const isTodayCell = isSameDay(date, today);
+      const isSel = key === selectedDateKey;
+      const isFuture = key > todayKey;
+      const rec = historyStore[key];
+      const hasEvent = Boolean(rec && (rec.a8 > 0 || (rec.sessions && rec.sessions.length > 0)));
+      const tabIdx = isSameDay(date, focusTarget) ? 0 : -1;
+
+      const cls = [
+        'cal-day-btn',
+        outside ? 'outside' : '',
+        isTodayCell && !isSel ? 'today' : '',
+        isSel ? 'selected' : ''
+      ].filter(Boolean).join(' ');
+
+      const titleHint = hasEvent ? ` title="A(8): ${rec.a8.toFixed(2)} m/s² (${rec.totalMins || 0} mnt)"` : '';
+
+      return `
+        <div class="cal-cell" role="gridcell" aria-selected="${isSel}">
+          <button type="button" class="${cls}" data-date-key="${key}" tabindex="${tabIdx}" aria-label="${formatIndoDate(date)}"${titleHint} ${isFuture ? 'disabled' : ''}>
+            ${date.getDate()}
+            ${hasEvent && !isSel ? '<span class="cal-ev-dot"></span>' : ''}
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    bodyHtml = `
+      <div class="cal-viewport">
+        <div class="${animClass}">
+          <div class="cal-dow-row">${dowHtml}</div>
+          <div class="cal-days-grid" id="calDaysGrid" role="grid" aria-label="${MONTH_NAMES_ID[mIdx]} ${yr}">
+            ${cellsHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (calNavView === 'months') {
+    const monthsHtml = MONTH_SHORT_ID.map((name, idx) => `
+      <button type="button" class="cal-pick-btn ${idx === mIdx ? 'active' : ''}" data-pick-month="${idx}">${name}</button>
+    `).join('');
+    bodyHtml = `
+      <div class="cal-viewport">
+        <div class="cal-picker-grid ${animClass}">${monthsHtml}</div>
+      </div>
+    `;
+  } else if (calNavView === 'years') {
+    const yearsHtml = Array.from({ length: 12 }, (_, i) => yearAnchor - 5 + i).map(y => `
+      <button type="button" class="cal-pick-btn ${y === yr ? 'active' : ''}" data-pick-year="${y}">${y}</button>
+    `).join('');
+    bodyHtml = `
+      <div class="cal-viewport">
+        <div class="${animClass}">
+          <div class="cal-decade-hdr">
+            <button type="button" class="cal-icon-btn" data-cal-action="prev-decade" aria-label="12 tahun sebelumnya">${chevLeft}</button>
+            <span class="cal-decade-label">${yearAnchor - 5}–${yearAnchor + 6}</span>
+            <button type="button" class="cal-icon-btn" data-cal-action="next-decade" aria-label="12 tahun berikutnya">${chevRight}</button>
+          </div>
+          <div class="cal-picker-grid">${yearsHtml}</div>
+        </div>
+      </div>
+    `;
   }
 
-  for (let d = 1; d <= daysInMonth; d++) {
-    const cellDate = new Date(calViewYear, calViewMonth, d);
-    const key = toDateKey(cellDate);
-    const isToday = key === todayKey;
-    const isSelected = key === selectedDateKey;
-    const isFuture = key > todayKey;
-    const hasData = Boolean(historyStore[key] && (historyStore[key].a8 > 0 || (historyStore[key].sessions && historyStore[key].sessions.length > 0)));
+  $('calBody').innerHTML = headerHtml + bodyHtml;
 
-    const cls = [
-      'cal-day',
-      isToday ? 'is-today' : '',
-      isSelected ? 'is-selected' : ''
-    ].filter(Boolean).join(' ');
-
-    html += `<button type="button" class="${cls}" data-date="${key}" ${isFuture ? 'disabled' : ''}>
-      <span>${d}</span>
-      ${hasData ? '<span class="cal-dot"></span>' : ''}
-    </button>`;
+  if (pendingFocusKey) {
+    const targetBtn = $('calBody').querySelector(`[data-date-key="${pendingFocusKey}"]`);
+    pendingFocusKey = null;
+    if (targetBtn) targetBtn.focus();
   }
+}
 
-  const totalCells = firstDay + daysInMonth;
-  const trailing = (7 - (totalCells % 7)) % 7;
-  for (let i = 1; i <= trailing; i++) {
-    html += `<button type="button" class="cal-day is-other" disabled>${i}</button>`;
-  }
-
-  $('calGrid').innerHTML = html;
+function closeCalendar() {
+  $('calPopover').classList.remove('open');
+  $('calToggle').setAttribute('aria-expanded', 'false');
 }
 
 $('calToggle').addEventListener('click', () => {
@@ -602,47 +771,136 @@ $('calToggle').addEventListener('click', () => {
   $('calToggle').setAttribute('aria-expanded', String(open));
   if (open) {
     const sel = parseDateKey(selectedDateKey);
-    calViewYear = sel.getFullYear();
-    calViewMonth = sel.getMonth();
+    displayedMonth = new Date(sel.getFullYear(), sel.getMonth(), 1);
+    yearAnchor = sel.getFullYear();
+    calNavView = 'days';
     renderCalendar();
   }
 });
 
-$('calPrev').addEventListener('click', () => {
-  calViewMonth--;
-  if (calViewMonth < 0) {
-    calViewMonth = 11;
-    calViewYear--;
+$('calBody').addEventListener('click', e => {
+  const actionBtn = e.target.closest('[data-cal-action]');
+  if (actionBtn) {
+    const act = actionBtn.dataset.calAction;
+    if (act === 'prev-month') {
+      calDirection = -1;
+      calNavView = 'days';
+      displayedMonth = addMonths(displayedMonth, -1);
+      renderCalendar();
+    } else if (act === 'next-month') {
+      calDirection = 1;
+      calNavView = 'days';
+      displayedMonth = addMonths(displayedMonth, 1);
+      renderCalendar();
+    } else if (act === 'view-months') {
+      calNavView = calNavView === 'months' ? 'days' : 'months';
+      renderCalendar();
+    } else if (act === 'view-years') {
+      yearAnchor = displayedMonth.getFullYear();
+      calNavView = calNavView === 'years' ? 'days' : 'years';
+      renderCalendar();
+    } else if (act === 'toggle-picker') {
+      if (calNavView === 'months') {
+        yearAnchor = displayedMonth.getFullYear();
+        calNavView = 'years';
+      } else {
+        calNavView = 'months';
+      }
+      renderCalendar();
+    } else if (act === 'prev-decade') {
+      yearAnchor -= 12;
+      renderCalendar();
+    } else if (act === 'next-decade') {
+      yearAnchor += 12;
+      renderCalendar();
+    }
+    return;
   }
-  renderCalendar();
+
+  const monthBtn = e.target.closest('[data-pick-month]');
+  if (monthBtn) {
+    const m = Number(monthBtn.dataset.pickMonth);
+    displayedMonth = new Date(displayedMonth.getFullYear(), m, 1);
+    calNavView = 'days';
+    renderCalendar();
+    return;
+  }
+
+  const yearBtn = e.target.closest('[data-pick-year]');
+  if (yearBtn) {
+    const y = Number(yearBtn.dataset.pickYear);
+    displayedMonth = new Date(y, displayedMonth.getMonth(), 1);
+    calNavView = 'months';
+    renderCalendar();
+    return;
+  }
+
+  const dayBtn = e.target.closest('[data-date-key]');
+  if (dayBtn && !dayBtn.disabled) {
+    const key = dayBtn.dataset.dateKey;
+    closeCalendar();
+    loadDateData(key);
+  }
 });
 
-$('calNext').addEventListener('click', () => {
-  calViewMonth++;
-  if (calViewMonth > 11) {
-    calViewMonth = 0;
-    calViewYear++;
-  }
-  renderCalendar();
-});
+// Keyboard navigation on calendar day grid (Arrow keys, Home, End, PageUp, PageDown)
+$('calBody').addEventListener('keydown', e => {
+  const active = document.activeElement;
+  if (!active || !active.dataset.dateKey) return;
 
-$('calGrid').addEventListener('click', e => {
-  const btn = e.target.closest('.cal-day[data-date]');
-  if (!btn || btn.disabled) return;
-  const key = btn.getAttribute('data-date');
-  $('calPopover').classList.remove('open');
-  $('calToggle').setAttribute('aria-expanded', 'false');
-  loadDateData(key);
+  const deltas = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+  let targetDate = null;
+  const current = parseDateKey(active.dataset.dateKey);
+
+  if (e.key in deltas) {
+    targetDate = new Date(current);
+    targetDate.setDate(current.getDate() + deltas[e.key]);
+  } else if (e.key === 'Home' || e.key === 'End') {
+    const wd = current.getDay();
+    targetDate = new Date(current);
+    targetDate.setDate(current.getDate() + (e.key === 'Home' ? -wd : 6 - wd));
+  } else if (e.key === 'PageUp' || e.key === 'PageDown') {
+    targetDate = addMonths(current, e.key === 'PageUp' ? -1 : 1);
+    const maxDay = new Date(targetDate.getFullYear(), targetDate.getMonth() + 1, 0).getDate();
+    targetDate.setDate(Math.min(current.getDate(), maxDay));
+  }
+
+  if (!targetDate) return;
+  e.preventDefault();
+  const nextKey = toDateKey(targetDate);
+
+  if (!isSameMonth(targetDate, displayedMonth)) {
+    calDirection = targetDate < displayedMonth ? -1 : 1;
+    displayedMonth = new Date(targetDate.getFullYear(), targetDate.getMonth(), 1);
+    pendingFocusKey = nextKey;
+    renderCalendar();
+  } else {
+    const btn = $('calBody').querySelector(`[data-date-key="${nextKey}"]`);
+    if (btn) btn.focus();
+  }
 });
 
 $('calTodayBtn').addEventListener('click', () => {
-  calViewYear = now.getFullYear();
-  calViewMonth = now.getMonth();
-  $('calPopover').classList.remove('open');
-  $('calToggle').setAttribute('aria-expanded', 'false');
+  calNavView = 'days';
+  closeCalendar();
   loadDateData(todayKey);
 });
 
+document.addEventListener('click', e => {
+  if (!$('calPopover').classList.contains('open')) return;
+  if (!e.target.closest('#calPopover') && !e.target.closest('#calToggle')) {
+    closeCalendar();
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('calPopover').classList.contains('open')) {
+    closeCalendar();
+    $('calToggle').focus();
+  }
+});
+
+/* ─── Chart & Logs ─────────────────────────────────────────── */
 function drawLineChart(points, digits, showNabThreshold) {
   const W = 420, H = 136;
   const padL = 14, padR = 46, padT = 22, padB = 22;
@@ -776,6 +1034,7 @@ function renderPeriod(key, btn) {
   }
 }
 
+/* ─── Excel Export ─────────────────────────────────────────── */
 const NS = 'http://schemas.openxmlformats.org/';
 const REL = NS + 'officeDocument/2006/relationships';
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
@@ -844,7 +1103,7 @@ async function exportExcelWithCharts() {
     const monthly = period(monthLabels, monthValues);
 
     addRow([['LAPORAN AUDIT PAPARAN GETARAN TANGAN-LENGAN (HAVS) - GRIPTERA', 1]]);
-    addRow([[`Tanggal Data: ${activeDateStr} | Standar: Permenaker RI No. 5/2018 & ISO 5349-1 | Diunduh: ${formatIndoDate(now)} ${timeStr} WIB`, 0]]);
+    addRow([[`Tanggal Data: ${activeDateStr} | Standar: Permenaker RI No. 5/2018 & ISO 5349-1 | Diunduh: ${formatIndoDate(today)} ${timeStr} WIB`, 0]]);
     addRow([
       ['A(8) Kumulatif:', 2],
       [+liveA8.toFixed(2), 4],
