@@ -79,13 +79,8 @@ h2{font-size:13px;font-weight:600;line-height:1.3}
 .stat-row strong{font-size:12.5px;font-weight:600;text-align:right}
 #remVal{color:var(--zone-text)}
 
-.advice{
-  margin-top:10px;padding:9px 11px;background:var(--raise);
-  border-radius:9px;border-left:3px solid var(--zone);
-  font-size:11.5px;line-height:1.45;color:var(--text);
-}
 .anomaly{
-  display:none;margin-top:8px;padding:9px 11px;
+  display:none;margin-top:10px;padding:9px 11px;
   background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);
   border-left:3px solid var(--danger);border-radius:9px;
   font-size:11.5px;line-height:1.4;color:var(--danger);font-weight:500;
@@ -185,7 +180,6 @@ footer{text-align:center;font-size:10.5px;color:var(--muted)}
           <div class="stat-row"><span id="remLabel">Sisa kuota aman</span><strong id="remVal">480 menit</strong></div>
         </div>
       </div>
-      <p class="advice" id="adviceBox">Menunggu rekaman paparan getaran dari perangkat.</p>
       <div class="anomaly" id="anomalyBox"></div>
     </section>
   </div>
@@ -257,7 +251,6 @@ function parseActiveSessions(raw) {
     return { ahv, mins, gap, explicit: false };
   }).filter(Boolean);
 
-  // Hitung mundur waktu dengan memasukkan jeda istirahat ke selisih jam (tanpa digambar ke grafik)
   const totalSpanMins = items.reduce((acc, it) => acc + it.mins + it.gap, 0);
   let cursor = now.getTime() - totalSpanMins * 60000;
 
@@ -345,17 +338,10 @@ function initHero() {
     $('remLabel').textContent = 'Kelebihan NAB';
     $('remVal').textContent = `+${excessA8.toFixed(2)} m/s² (+${excessDose.toFixed(1)}%)`;
     $('zoneBadge').textContent = `Bahaya +${excessA8.toFixed(2)}`;
-    $('adviceBox').textContent = `Paparan kumulatif melampaui NAB 5.0 m/s² sebesar +${excessA8.toFixed(2)} m/s² (+${excessDose.toFixed(1)}% dosis). Hentikan penggunaan alat bergetar segera.`;
   } else {
     $('remLabel').textContent = 'Sisa kuota aman';
     $('remVal').textContent = liveA8 >= 5.0 ? '0 menit (stop)' : `${liveRem} menit`;
     $('zoneBadge').textContent = ['', 'Zona Aman', 'Zona Waspada', 'Zona Bahaya'][lv];
-    $('adviceBox').textContent = [
-      '',
-      'Paparan kumulatif berada di bawah batas aman 5.0 m/s² (Permenaker No. 5/2018). Jeda istirahat otomatis dijeda dan tidak dicatat ke grafik.',
-      'Paparan kumulatif melampaui batas aksi 2.5 m/s². Jadwalkan jeda istirahat tangan atau periksa kondisi mekanis alat.',
-      'Paparan kumulatif tepat mencapai batas NAB 5.0 m/s². Hentikan pengoperasian alat bergetar untuk mencegah risiko HAVS.'
-    ][lv];
   }
 
   const anomalousSessions = sessions.filter(s => s.isAnomaly);
@@ -367,7 +353,6 @@ function initHero() {
   }
 }
 
-// Grafik Garis (Line Chart) Bersih Tanpa Titik Berwarna
 function drawLineChart(points, digits, showNabThreshold) {
   const W = 420, H = 136;
   const padL = 14, padR = 46, padT = 22, padB = 22;
@@ -383,7 +368,6 @@ function drawLineChart(points, digits, showNabThreshold) {
     ? Math.max(6.0, Math.ceil(rawMax * 1.15))
     : Math.max(4.0, Math.ceil(rawMax * 1.2));
 
-  // Jika grafik harian punya beberapa sesi dengan rentang tinggi, beri ruang bawah proporsional agar naik-turun terlihat jelas
   if (!showNabThreshold && points.length > 1 && rawMin > 2) {
     minVal = Math.max(0, Math.floor(rawMin * 0.65));
   }
@@ -409,7 +393,6 @@ function drawLineChart(points, digits, showNabThreshold) {
     ? `${coords[0].x},${base} ${linePts} ${coords[coords.length - 1].x},${base}`
     : '';
 
-  // Skala sumbu Y kanan + garis referensi
   const midVal = +((minVal + maxVal) / 2).toFixed(1);
   let refLines = `
     <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--line)" stroke-width="1"/>
@@ -473,7 +456,6 @@ function renderPeriod(key, btn) {
     const pts = sessions.length
       ? sessions.map(s => ({ label: s.start, endLabel: s.end, val: s.ahv }))
       : [{ label: 'Awal', endLabel: timeStr, val: 0 }];
-    // false = tidak menampilkan garis NAB 5.0 di grafik ahv sesaat agar skala naik-turun sesi proporsional
     drawLineChart(pts, 2, false);
 
     $('logList').innerHTML = sessions.length
@@ -496,7 +478,6 @@ function renderPeriod(key, btn) {
   }
 }
 
-// Generator File Excel (.XLSX) + 3 Grafik Garis Native Tanpa Titik Berwarna
 const NS = 'http://schemas.openxmlformats.org/';
 const REL = NS + 'officeDocument/2006/relationships';
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
