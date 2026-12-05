@@ -303,7 +303,7 @@ footer{text-align:center;font-size:10.5px;color:var(--muted)}
         </div>
         <button type="button" class="cal-trigger" id="calToggle" aria-expanded="false" aria-controls="calPopover">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span id="calLabel">Hari Ini</span>
+          <span id="calLabel">-- --- ----</span>
         </button>
       </div>
 
@@ -583,22 +583,20 @@ function loadDateData(dateKey) {
     totalMins = 0;
   }
 
-  // Left side shows only clean sync time / status (no redundant date)
+  // Always show date, month, and year on the calendar button
+  $('calLabel').textContent = activeDateStr;
+
   const dot = $('syncDot');
   if (dateKey === todayKey) {
     const syncClock = rec && rec.syncedAt ? rec.syncedAt : timeStr;
     dot.classList.remove('idle');
     $('syncTime').textContent = `Sinkron ${syncClock} WIB`;
-    $('calLabel').textContent = 'Hari Ini';
+  } else if (rec) {
+    dot.classList.remove('idle');
+    $('syncTime').textContent = `Riwayat · ${rec.syncedAt || 'Tersimpan'} WIB`;
   } else {
-    if (rec) {
-      dot.classList.remove('idle');
-      $('syncTime').textContent = `Riwayat · ${rec.syncedAt || 'Tersimpan'} WIB`;
-    } else {
-      dot.classList.add('idle');
-      $('syncTime').textContent = 'Belum ada riwayat';
-    }
-    $('calLabel').textContent = activeDateStr;
+    dot.classList.add('idle');
+    $('syncTime').textContent = 'Belum ada riwayat';
   }
 
   const periods = buildPeriodArrays(dateKey);
